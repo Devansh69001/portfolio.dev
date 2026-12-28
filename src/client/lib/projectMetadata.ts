@@ -469,11 +469,11 @@ export const CHRONOLOGICAL_JOURNEY_MILESTONES: TimelineMilestone[] = [
     id: "j-python-ml-25",
     dateLabel: "Dec 2024 — Jun 2025",
     title: "Python and machine learning foundations",
-    organisation: "Infosys Springboard and Vodafone Idea Foundation / VOIS",
+    organisation: "Infosys Springboard",
     kind: "Certification",
     summary:
-      "Five courses in Python, data structures, association analysis and machine learning, plus two first notebooks on GitHub.",
-    evidenceNote: "5 certificates",
+      "Four courses in Python, data structures, association analysis and machine learning, plus two first notebooks on GitHub.",
+    evidenceNote: "4 certificates",
   },
   {
     id: "j-mathworks-25",

@@ -18,6 +18,7 @@ UPDATE profile SET
   phone = '+91 8081991533',
   profile_image_key = '/portfolio/profile/devansh-gupta.webp',
   profile_image_crop_json = '{"x":50,"y":12,"zoom":1}',
+  my_journey = replace(my_journey, 'Infosys Springboard & Vodafone/VOIS Data Science and ML training', 'Infosys Springboard Data Science and ML training'),
   hero_cta_label = 'Explore Projects',
   updated_at = datetime('now')
 WHERE id = 1;
@@ -195,6 +196,8 @@ INSERT OR REPLACE INTO achievements (
 DELETE FROM certificates WHERE id IN
   ('cert-nceambt-paper', 'cert-aws-serverless', 'cert-bi-ideathon-misc');
 
+-- cert-vodafone-ml is hidden (is_visible = 0) until the issuer confirms it. Show it again from
+-- /admin/certificates.
 INSERT OR REPLACE INTO certificates (
   id, name, issuing_org, issue_date, category, description, credential_url, file_key, file_mime, is_visible, display_order
 ) VALUES
@@ -227,7 +230,7 @@ INSERT OR REPLACE INTO certificates (
   ('cert-infosys-explore-ml', 'Explore Machine Learning using Python', 'Infosys Springboard', '6 Jun 2025', 'AI & Machine Learning',
    'Course completion certificate.', 'https://verify.onwingspan.com', '/portfolio/certificates/infosys-explore-ml.webp', 'image/webp', 1, 14),
   ('cert-vodafone-ml', 'Introduction to Machine Learning', 'Vodafone Idea Foundation, VOIS and Connecting Dreams Foundation', '7 Mar 2025', 'AI & Machine Learning',
-   'Certificate of Completion, ID VFLMS25_131247.', '', '/portfolio/certificates/vodafone-intro-ml.webp', 'image/webp', 1, 15),
+   'Certificate of Completion, ID VFLMS25_131247.', '', '/portfolio/certificates/vodafone-intro-ml.webp', 'image/webp', 0, 15),
   ('cert-infosys-dsa-python', 'Data Structures and Algorithms using Python — Part 1', 'Infosys Springboard', '3 Jan 2025', 'Programming & Data',
    'Course completion certificate.', 'https://verify.onwingspan.com', '/portfolio/certificates/infosys-dsa-python.webp', 'image/webp', 1, 16),
   ('cert-infosys-python-ds', 'Python for Data Science', 'Infosys Springboard', '22 Dec 2024', 'Programming & Data',

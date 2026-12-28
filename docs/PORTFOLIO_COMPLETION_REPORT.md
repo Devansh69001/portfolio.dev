@@ -1,6 +1,6 @@
 # Portfolio completion report
 
-Branch `fix/complete-portfolio-and-assets`, 29 December 2026. Nothing was pushed, merged or deployed.
+Branch `fix/complete-portfolio-and-assets`, 29 December 2026. The branch was pushed for review. Nothing was merged or deployed.
 
 This repository is public, so points that involve private or unproven information are only mentioned here in general terms. The details were given to the owner directly.
 
@@ -84,7 +84,7 @@ The certificate archive holds 30 files: 25 certificates, 3 MathWorks progress re
 | 12 | Machine Learning Onramp | MathWorks Training Services | 14 Sep 2025 | AI & Machine Learning | No link |
 | 13 | MATLAB Onramp | MathWorks Training Services | 1 Sep 2025 | Programming & Data | No link |
 | 14 | Explore Machine Learning using Python | Infosys Springboard | 6 Jun 2025 | AI & Machine Learning | Yes |
-| 15 | Introduction to Machine Learning | Vodafone Idea Foundation, VOIS and Connecting Dreams Foundation | 7 Mar 2025 | AI & Machine Learning | No link |
+| 15 | Introduction to Machine Learning | Vodafone Idea Foundation, VOIS and Connecting Dreams Foundation | 7 Mar 2025 | AI & Machine Learning | Hidden |
 | 16 | Data Structures and Algorithms using Python — Part 1 | Infosys Springboard | 3 Jan 2025 | Programming & Data | Yes |
 | 17 | Python for Data Science | Infosys Springboard | 22 Dec 2024 | Programming & Data | Yes |
 | 18 | Association Analysis using Python | Infosys Springboard | 22 Dec 2024 | AI & Machine Learning | Yes |
@@ -99,13 +99,13 @@ The certificate archive holds 30 files: 25 certificates, 3 MathWorks progress re
 
 ## F. Certificates integrated
 
-All 26 appear with thumbnail, title, issuer, date, category filter, full-size view, zoom and download. Student ID numbers were covered on two of them. The three progress reports were left out because they repeat their certificates.
+25 of the 26 appear with thumbnail, title, issuer, date, category filter, full-size view, zoom and download. Student ID numbers were covered on two of them. The three progress reports were left out because they repeat their certificates.
 
 ## G. Certificates needing clarification
 
 - AI Skills Passport: no date is printed on it.
 - IETE TECHNIUM 26 winner certificate: category and date cannot be read in the photo, so it appears only as an event.
-- One certificate's online verification needs the owner's attention. Details were given directly.
+- Introduction to Machine Learning (row 15) is hidden until the issuer confirms it. It can be shown again from `/admin/certificates`.
 - Infosys certificates are confirmed by scanning their QR code on the linked page. The link itself does not open a specific record. The QR codes were not individually verified.
 
 ## H. Research
@@ -177,7 +177,7 @@ Passed. Two chunks exceed 500 kB before compression: the main bundle (559 kB, 17
 | `npm audit` | Passed, 0 vulnerabilities |
 | Lint | Not executed: the project has no lint script |
 
-Three count checks in an existing test were raised to match the new content: skills 13, projects 10, certificates 26.
+Count checks in two existing tests were adjusted to the new content: 13 skills, 10 projects, 25 visible certificates.
 
 ## Q. Browser checks
 
@@ -186,7 +186,7 @@ Run in one Chromium browser against the local development server and the local p
 | Check | Result |
 |---|---|
 | All page images load | Passed |
-| 26 certificate cards, six filters | Passed |
+| Certificate cards, six filters | Passed with 26 cards, before row 15 was hidden |
 | Certificate dialog, full-size view, download link | Passed. The file save itself was not executed |
 | 10 project dialogs and their images | Passed |
 | Direct, old and unknown project links | Passed |
@@ -220,7 +220,7 @@ Checked at 1366, 768, 375 and 320 pixels wide. No horizontal overflow at any wid
 
 ## T. Git
 
-Work is on `fix/complete-portfolio-and-assets`, in one local commit on top of `65e3bbf`. `main` is unchanged. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
+Work is on `fix/complete-portfolio-and-assets`, in two commits on top of `65e3bbf`. `main` is unchanged. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
 
 ## U. Deployment
 

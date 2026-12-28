@@ -75,7 +75,9 @@ describe("Storybook Portfolio Worker + D1 + R2", () => {
     expect(data.projects.length).toBe(10);
     expect(data.projects.some((p) => p.slug === "icu-emergency-response-dashboard")).toBe(true);
     expect(data.projects.some((p) => p.slug === "ai-virtual-ceo-nceambt-2025")).toBe(true);
-    expect(data.certificates.length).toBe(26);
+    expect(data.certificates.length).toBe(25);
+    // Hidden until the issuer confirms it: no trace may reach the public payload.
+    expect(JSON.stringify(data)).not.toMatch(/vodafone|\bvois\b/i);
     expect(data.certificates.some((c) => c.id === "cert-infosys-explore-ml")).toBe(true);
     expect(data.certificates.some((c) => c.id === "cert-infosys-jira")).toBe(true);
     expect(data.certificates.some((c) => c.id === "cert-mathworks-dl")).toBe(true);
@@ -491,6 +493,7 @@ describe("Storybook Portfolio Worker + D1 + R2", () => {
       }),
     );
     const beforeCerts = (await beforeCertRes.json()) as Array<{ isVisible: boolean }>;
+    const beforeVisibleCerts = beforeCerts.filter((c) => c.isVisible).length;
     const targetCertTotal = beforeCerts.length + 2;
 
     // Assign target slot count higher than current total -> creates 2 new numbered slots
@@ -556,7 +559,7 @@ describe("Storybook Portfolio Worker + D1 + R2", () => {
     const publicRes = await exports.default.fetch(new Request("https://example.com/api/portfolio"));
     const portfolio = (await publicRes.json()) as PublicPortfolioPayload;
     expect(portfolio.projects.length).toBe(beforePublishedProjects + 3);
-    expect(portfolio.certificates.length).toBe(targetCertTotal);
+    expect(portfolio.certificates.length).toBe(beforeVisibleCerts + 2);
     expect(portfolio.certificates.some((c) => c.name === "[CERTIFICATE 01 — NAME]")).toBe(true);
     expect(portfolio.certificates.some((c) => c.name === "[CERTIFICATE 02 — NAME]")).toBe(true);
 
