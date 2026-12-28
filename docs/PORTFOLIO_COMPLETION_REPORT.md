@@ -1,6 +1,6 @@
 # Portfolio completion report
 
-Branch `fix/complete-portfolio-and-assets`, 29 December 2026. The branch was pushed for review. Nothing was merged or deployed.
+29 December 2026. Merged into `main` and live at https://portfolio.devansh-gupta.workers.dev
 
 This repository is public, so points that involve private or unproven information are only mentioned here in general terms. The details were given to the owner directly.
 
@@ -30,7 +30,7 @@ This repository is public, so points that involve private or unproven informatio
 | Loading and failure states | Incomplete: visitors saw text such as `[NAME]` |
 | Dialog keyboard use | Partial: focus could leave the dialog |
 | Security headers on pages | Missing |
-| Existing deployment | None. The connected Vercel project fails to build, and the Cloudflare account was new and empty |
+| Deployment before this work | None. The connected Vercel project fails to build, and the Cloudflare account was new and empty |
 
 ## C. Problems and root causes
 
@@ -172,7 +172,7 @@ Passed. Two chunks exceed 500 kB before compression: the main bundle (559 kB, 17
 |---|---|
 | Install | Passed |
 | Typecheck | Passed |
-| Automated tests | Passed, 12 of 12 (8 existing, 4 new) |
+| Automated tests | Passed, 13 of 13 (8 existing, 5 new) |
 | Production build | Passed |
 | `cf deploy --dry-run` | Passed |
 | `npm audit` | Passed, 0 vulnerabilities |
@@ -221,7 +221,7 @@ Checked at 1366, 768, 375 and 320 pixels wide. No horizontal overflow at any wid
 
 ## T. Git
 
-Work is on `fix/complete-portfolio-and-assets`, on top of `65e3bbf`. `main` is unchanged. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
+Work was done on `fix/complete-portfolio-and-assets`, on top of `65e3bbf`, then merged into `main` with the owner's approval. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
 
 ## U. Deployment
 
@@ -229,11 +229,11 @@ The project is built for **Cloudflare Workers**. It will not run on Vercel witho
 
 A Vercel project was connected to the repository and failed on every push with `STATIC_BUILD_NO_OUT_DIR`: it looks for a `dist` folder, and this project builds to `.cloudflare/output`. `vercel.json` now turns off those automatic builds. Delete that file to turn them on again.
 
-The live D1 database `portfolio-db` has been created and holds the content. The R2 bucket and the site itself are not deployed yet.
+The site is live on Cloudflare Workers as `portfolio`, with the D1 database `portfolio-db`. R2 storage is not enabled on the account, so CMS file uploads are off. Images committed in this repository are not affected.
 
 ## V. Remaining problems
 
-1. Not online yet. The owner still has to enable R2 storage, or choose to deploy without uploads.
+1. CMS uploads are off. Enable R2 in the Cloudflare dashboard, create the bucket `portfolio-media`, set `PRODUCTION_R2_ENABLED` to `true` in `cloudflare.config.ts` and deploy again.
 2. Contact messages are stored in the admin inbox only. No email is sent.
 3. Individual contribution to Trinetra is not documented in its repository, so the site says so.
 4. Some reported achievements were left out because no evidence was supplied. The list was given to the owner directly.
@@ -255,7 +255,7 @@ To use the admin area, copy `.dev.vars.example` to `.dev.vars`, set `ADMIN_SETUP
 
 ## X. Production requirements
 
-1. A Cloudflare account with a D1 database `portfolio-db` and an R2 bucket `portfolio-media`.
+1. A Cloudflare account with a D1 database `portfolio-db` and, for CMS uploads, an R2 bucket `portfolio-media`.
 2. `npx cf auth login`
 3. If a live database already exists, export it first. Migration `0006` replaces seeded content.
 4. `npx cf d1 migrations apply <REMOTE_D1_DATABASE_ID>` before the new code goes live.

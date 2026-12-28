@@ -1,5 +1,22 @@
 # Devansh Gupta — Portfolio & Owner CMS
 
+**Live site:** https://portfolio.devansh-gupta.workers.dev
+
+![Home page](docs/snapshots/home.webp)
+
+| Overview | Projects |
+|---|---|
+| ![Overview section](docs/snapshots/overview.webp) | ![Projects section](docs/snapshots/projects.webp) |
+| **Project details** | **Certificates** |
+| ![CarePulse project details](docs/snapshots/project-details.webp) | ![Certificates section](docs/snapshots/certificates.webp) |
+| **Research** | **Events** |
+| ![Research section](docs/snapshots/research.webp) | ![Events section](docs/snapshots/events.webp) |
+
+<p>
+  <img src="docs/snapshots/mobile-home.webp" alt="Home page on a phone" width="240" />
+  <img src="docs/snapshots/mobile-certificates.webp" alt="Certificates on a phone" width="240" />
+</p>
+
 A full-stack **Modular Bento Grid** engineering portfolio and integrated **Owner Studio CMS** built on **Cloudflare Workers**, **Workers Static Assets**, **Cloudflare D1**, and **Cloudflare R2** using `cloudflare.config.ts` and the `cf` CLI.
 
 ## Architecture & Visual System
@@ -63,10 +80,12 @@ Requires Node.js 22.19 or newer. Older versions fail in `npm test`, `npm run typ
 
 ## Deploying to Cloudflare Workers
 
-This site needs Cloudflare Workers, D1 and R2, so it does not run on Vercel. `vercel.json` turns off automatic Vercel builds.
+This site needs Cloudflare Workers and D1, so it does not run on Vercel. `vercel.json` turns off automatic Vercel builds.
+
+R2 is optional and only needed for file uploads in the CMS. It is off on the live site. To turn it on, enable R2 in the Cloudflare dashboard, create the bucket `portfolio-media`, set `PRODUCTION_R2_ENABLED` to `true` in `cloudflare.config.ts` and deploy again.
 
 Migration `0006` replaces the seeded profile, project, certificate, achievement and experience rows. If the live site was edited through the CMS, export the remote D1 database first and compare.
 
 1. Sign in via `npx cf auth login`.
 2. Apply remote D1 migrations (`npx cf d1 migrations apply <REMOTE_D1_DATABASE_ID>`) before the new code goes live, because the code reads columns that `0006` adds. Then run `npm run deploy`.
-3. Configure production setup secret (`npx wrangler secret put ADMIN_SETUP_TOKEN --name storybook-portfolio`).
+3. Configure production setup secret (`npx wrangler secret put ADMIN_SETUP_TOKEN --name portfolio`).

@@ -1,5 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import app from "../src/worker/index.ts";
 import { isStaticAssetKey, mediaUrl, thumbUrl } from "../src/shared/placeholders.ts";
 import type { PublicPortfolioPayload } from "../src/shared/types.ts";
 import { EVENTS } from "../src/client/lib/eventsGallery.ts";
@@ -146,6 +147,30 @@ describe("Storybook Portfolio Worker + D1 + R2", () => {
     expect(kept.status).toBe(200);
     expect(((await kept.json()) as { phone: string }).phone).toBe("+91 8081991533");
     expect((await put({ ...withoutPhone, phone: "javascript:alert(1)" })).status).toBe(400);
+  });
+
+  it("keeps the site working when file storage is not enabled", async () => {
+    const withoutR2 = { ...env, MEDIA_BUCKET: undefined } as unknown as typeof env;
+    const health = await app.fetch(new Request("https://example.com/api/health"), withoutR2);
+    expect(health.status).toBe(200);
+    expect(((await health.json()) as { layers: { r2: string } }).layers.r2).toBe("disabled");
+
+    const portfolio = await app.fetch(new Request("https://example.com/api/portfolio"), withoutR2);
+    expect(portfolio.status).toBe(200);
+    const media = await app.fetch(new Request("https://example.com/media/a.pdf"), withoutR2);
+    expect(media.status).toBe(404);
+
+    const cookie = await setupAndLoginAdmin();
+    const upload = await app.fetch(
+      new Request("https://example.com/api/admin/media", {
+        method: "POST",
+        headers: { Cookie: cookie },
+        body: new FormData(),
+      }),
+      withoutR2,
+    );
+    expect(upload.status).toBe(503);
+    expect(((await upload.json()) as { error: string }).error).toContain("uploads are off");
   });
 
   it("drops honeypot messages and limits repeated contact messages per address", async () => {

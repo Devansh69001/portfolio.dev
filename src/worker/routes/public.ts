@@ -25,8 +25,9 @@ export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
     } catch {
       d1Status = "error";
     }
-    const r2Status = c.env.MEDIA_BUCKET ? "connected" : "missing";
-    const ok = d1Status === "connected" && r2Status === "connected";
+    // File storage is optional: without it only CMS uploads are off.
+    const r2Status = c.env.MEDIA_BUCKET ? "connected" : "disabled";
+    const ok = d1Status === "connected";
     return c.json(
       {
         ok,
@@ -123,8 +124,11 @@ export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
       }
     }
 
+    const bucket = c.env.MEDIA_BUCKET;
+    if (!bucket) return c.json({ error: "Media not found" }, 404);
+
     const hasRange = c.req.header("range") !== undefined;
-    const object = await c.env.MEDIA_BUCKET.get(rawKey, {
+    const object = await bucket.get(rawKey, {
       onlyIf: c.req.raw.headers,
       ...(hasRange ? { range: c.req.raw.headers } : {}),
     });

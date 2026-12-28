@@ -862,6 +862,11 @@ export const adminCmsRoutes = new Hono<{
     return c.json({ ok: true });
   })
   .post("/api/admin/media", async (c) => {
+    const bucket = c.env.MEDIA_BUCKET;
+    if (!bucket) {
+      return c.json({ error: "File uploads are off because file storage is not enabled." }, 503);
+    }
+
     const formData = await c.req.formData().catch(() => null);
     if (!formData) {
       return c.json({ error: "Expected multipart/form-data payload." }, 400);
@@ -892,7 +897,7 @@ export const adminCmsRoutes = new Hono<{
     const ext = extensionForMime(validation.mime);
     const key = `${category}/${crypto.randomUUID()}.${ext}`;
 
-    await c.env.MEDIA_BUCKET.put(key, bytes, {
+    await bucket.put(key, bytes, {
       httpMetadata: {
         contentType: validation.mime,
         cacheControl: "public, max-age=31536000, immutable",
@@ -925,7 +930,7 @@ export const adminCmsRoutes = new Hono<{
     if (!key || key.includes("..")) {
       return c.json({ error: "Invalid key" }, 400);
     }
-    await c.env.MEDIA_BUCKET.delete(key);
+    await c.env.MEDIA_BUCKET?.delete(key);
     await c.env.DB.prepare("DELETE FROM media_assets WHERE key = ?").bind(key).run();
     return c.json({ ok: true });
   });
