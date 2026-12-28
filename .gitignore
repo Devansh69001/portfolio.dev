@@ -1,13 +1,29 @@
+# Dependencies
 node_modules/
+
+# Build & incremental compiler artifacts
 dist/
+build/
+out/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Local Cloudflare / Wrangler state & cache
 .wrangler/
 .cloudflare/
-.dev.vars
+
+# Environment variables & private credentials
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 !.dev.vars.example
-coverage/
+*.pem
+*.key
+
+# Logs & OS files
 *.log
 .DS_Store
 Thumbs.db
