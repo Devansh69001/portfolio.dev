@@ -30,6 +30,12 @@ export const profileUpdateSchema = z.object({
   location: z.string().trim().max(200),
   availabilityStatus: z.string().trim().max(200),
   email: z.string().trim().max(320),
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .regex(/^(\+?[0-9][0-9 ()-]*)?$/, "Use digits, spaces and an optional leading +")
+    .optional(),
   profileImageKey: z.string().trim().max(512).nullable(),
   profileImageCrop: imageCropSchema,
   resumeFileKey: z.string().trim().max(512).nullable(),
@@ -79,6 +85,7 @@ export const certificateInputSchema = z.object({
   name: z.string().trim().min(1).max(200),
   issuingOrg: z.string().trim().min(1).max(200),
   issueDate: z.string().trim().max(100),
+  category: z.string().trim().max(60).optional(),
   description: z.string().trim().max(2000),
   credentialUrl: optionalUrlSchema,
   fileKey: z.string().trim().max(512).nullable(),
@@ -169,7 +176,8 @@ export const contactSubmitSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(160),
   email: z.string().trim().email("Please enter a valid email address").max(320),
   message: z.string().trim().min(2, "Please write a message").max(5000),
-  websiteTrap: z.string().max(0).optional(),
+  // Honeypot: accepted here so the route can discard the message without telling the bot why.
+  websiteTrap: z.string().max(2048).optional(),
 });
 
 export const adminLoginSchema = z.object({

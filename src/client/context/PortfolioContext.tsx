@@ -44,7 +44,9 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   useEffect(() => {
-    document.title = data.settings.siteTitle || DEFAULT_PLACEHOLDER_PORTFOLIO.settings.siteTitle;
+    // Nothing loaded yet: keep the title and description from index.html.
+    if (data === DEFAULT_PLACEHOLDER_PORTFOLIO) return;
+    // PortfolioPage owns document.title, because it depends on the open project.
     document.documentElement.setAttribute("data-theme", data.settings.themePreset || "warm-ivory");
 
     const metaDesc = document.querySelector('meta[name="description"]');

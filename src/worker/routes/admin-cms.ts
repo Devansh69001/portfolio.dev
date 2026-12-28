@@ -136,6 +136,7 @@ export const adminCmsRoutes = new Hono<{
         location = ?,
         availability_status = ?,
         email = ?,
+        phone = COALESCE(?, phone),
         profile_image_key = ?,
         profile_image_crop_json = ?,
         resume_file_key = ?,
@@ -155,6 +156,7 @@ export const adminCmsRoutes = new Hono<{
         data.location,
         data.availabilityStatus,
         data.email,
+        data.phone ?? null,
         data.profileImageKey,
         JSON.stringify(data.profileImageCrop),
         data.resumeFileKey,
@@ -383,15 +385,16 @@ export const adminCmsRoutes = new Hono<{
     const now = new Date().toISOString();
     await c.env.DB.prepare(
       `INSERT INTO certificates (
-        id, name, issuing_org, issue_date, description, credential_url,
+        id, name, issuing_org, issue_date, category, description, credential_url,
         file_key, file_mime, is_visible, display_order, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         id,
         input.name,
         input.issuingOrg,
         input.issueDate,
+        input.category ?? "",
         input.description,
         input.credentialUrl,
         input.fileKey,
@@ -421,7 +424,8 @@ export const adminCmsRoutes = new Hono<{
     const now = new Date().toISOString();
     await c.env.DB.prepare(
       `UPDATE certificates SET
-        name = ?, issuing_org = ?, issue_date = ?, description = ?, credential_url = ?,
+        name = ?, issuing_org = ?, issue_date = ?, category = COALESCE(?, category),
+        description = ?, credential_url = ?,
         file_key = ?, file_mime = ?, is_visible = ?, display_order = ?, updated_at = ?
       WHERE id = ?`,
     )
@@ -429,6 +433,7 @@ export const adminCmsRoutes = new Hono<{
         input.name,
         input.issuingOrg,
         input.issueDate,
+        input.category ?? null,
         input.description,
         input.credentialUrl,
         input.fileKey,

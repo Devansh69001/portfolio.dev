@@ -1,13 +1,14 @@
 import Lenis from "lenis";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { mediaUrl } from "@shared/placeholders";
+import { DEFAULT_PLACEHOLDER_PORTFOLIO, thumbUrl } from "@shared/placeholders";
 import type { CertificateItem, ProjectItem } from "@shared/types";
 import { AboutSection } from "../components/bento/AboutSection.tsx";
 import { AchievementsSection } from "../components/bento/AchievementsSection.tsx";
 import { BentoOverviewSection } from "../components/bento/BentoOverviewSection.tsx";
 import { CertificateGallerySection } from "../components/bento/CertificateGallerySection.tsx";
 import { ContactAndFooterSection } from "../components/bento/ContactAndFooterSection.tsx";
+import { EventsGallerySection } from "../components/bento/EventsGallerySection.tsx";
 import { HeroSection } from "../components/bento/HeroSection.tsx";
 import { JourneyTimelineSection } from "../components/bento/JourneyTimelineSection.tsx";
 import { Navbar } from "../components/bento/Navbar.tsx";
@@ -18,10 +19,11 @@ import { ProjectsSection } from "../components/bento/ProjectsSection.tsx";
 import { ResearchSection } from "../components/bento/ResearchSection.tsx";
 import { SkillsGridSection } from "../components/bento/SkillsGridSection.tsx";
 import { usePortfolioData } from "../hooks/usePortfolioData.ts";
-import { getEnrichedProjectMeta } from "../lib/projectMetadata.ts";
+import { getEnrichedProjectMeta, RENAMED_PROJECT_SLUGS } from "../lib/projectMetadata.ts";
 
 export function PortfolioPage() {
-  const { data } = usePortfolioData();
+  const { data, error, reload } = usePortfolioData();
+  const hasData = data !== DEFAULT_PLACEHOLDER_PORTFOLIO;
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
   const { triggerObjectWipe } = useObjectWipe();
@@ -31,7 +33,7 @@ export function PortfolioPage() {
   const [selectedCertificate, setSelectedCertificate] = useState<CertificateItem | null>(null);
 
   const selectedProject = slug
-    ? data.projects.find((p) => p.slug === slug) ?? null
+    ? data.projects.find((p) => p.slug === (RENAMED_PROJECT_SLUGS[slug] ?? slug)) ?? null
     : null;
 
   useEffect(() => {
@@ -69,6 +71,18 @@ export function PortfolioPage() {
     }
   }, [selectedProject, selectedCertificate]);
 
+  // An unknown /projects/... address falls back to the home page.
+  useEffect(() => {
+    if (hasData && slug && !selectedProject) navigate("/", { replace: true });
+  }, [hasData, navigate, selectedProject, slug]);
+
+  useEffect(() => {
+    if (!hasData) return;
+    document.title = selectedProject
+      ? `${selectedProject.title} | ${data.profile.fullName}`
+      : data.settings.siteTitle;
+  }, [data, hasData, selectedProject]);
+
   useEffect(() => {
     const ids = [
       "home",
@@ -79,6 +93,7 @@ export function PortfolioPage() {
       "journey",
       "skills",
       "certificates",
+      "events",
       "contact",
     ];
     const observer = new IntersectionObserver(
@@ -98,7 +113,7 @@ export function PortfolioPage() {
     }
 
     return () => observer.disconnect();
-  }, [data.settings.sectionVisibility]);
+  }, [hasData, data.settings.sectionVisibility]);
 
   const navigateSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -119,9 +134,9 @@ export function PortfolioPage() {
         {
           kind: "project",
           title: project.title,
-          code: `PRJ-${String((idx >= 0 ? idx : 0) + 1).padStart(2, "0")}`,
+          code: String((idx >= 0 ? idx : 0) + 1).padStart(2, "0"),
           category: meta.category,
-          thumbnailUrl: mediaUrl(project.thumbnailKey),
+          thumbnailUrl: thumbUrl(project.thumbnailKey),
         },
         () => navigate(`/projects/${project.slug}`),
       );
@@ -133,8 +148,8 @@ export function PortfolioPage() {
     triggerObjectWipe(
       {
         kind: "route",
-        title: "Projects & Modular Bento",
-        subtitle: "Returning to gallery overview",
+        title: "Projects",
+        subtitle: "Back to all projects",
       },
       () => navigate("/", { replace: true }),
     );
@@ -150,7 +165,7 @@ export function PortfolioPage() {
           issuer: cert.issuingOrg,
           date: cert.issueDate,
           isPdf: cert.fileMime === "application/pdf",
-          previewUrl: mediaUrl(cert.fileKey),
+          previewUrl: thumbUrl(cert.fileKey),
         },
         () => setSelectedCertificate(cert),
       );
@@ -159,23 +174,57 @@ export function PortfolioPage() {
   );
 
   const handleOpenAdmin = useCallback(
-    (path = "/admin") => {
+    () => {
       triggerObjectWipe(
         {
           kind: "route",
-          title: "Owner Studio CMS",
-          subtitle: "Edit Profile, Portrait, Documents & Projects",
+          title: "Site login",
+          subtitle: "Manage portfolio content",
         },
-        () => navigate(path),
+        () => navigate("/admin"),
       );
     },
     [navigate, triggerObjectWipe],
   );
 
   const vis = data.settings.sectionVisibility;
+  const prototype = data.projects.find((p) => p.slug === "ai-virtual-ceo-nceambt-2025");
+
+  // Never show the "[NAME]" style defaults to a visitor while the content is loading.
+  if (!hasData) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#1C1D20] px-6 text-center text-[#F2F4F1]">
+        {error ? (
+          <>
+            <h1 className="font-display text-2xl font-bold">The portfolio could not load</h1>
+            <p role="alert" className="max-w-sm text-sm text-[#A4AAB0]">
+              The server did not respond. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => void reload()}
+              className="min-h-11 cursor-pointer rounded-xl bg-[#FFC928] px-5 text-sm font-bold text-[#1C1D20]"
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          <p role="status" className="text-sm text-[#A4AAB0]">
+            Loading portfolio…
+          </p>
+        )}
+      </main>
+    );
+  }
 
   return (
     <div className="bento-backdrop min-h-screen bg-[#1C1D20] text-[#F2F4F1]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-[#FFC928] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#1C1D20]"
+      >
+        Skip to content
+      </a>
       <div className="canvas-texture-overlay" aria-hidden="true" />
       <PageIntroOverlay fullName={data.profile.fullName} />
 
@@ -185,10 +234,9 @@ export function PortfolioPage() {
         visibility={vis}
         activeSection={activeSection}
         onNavigateSection={navigateSection}
-        onOpenAdmin={() => handleOpenAdmin("/admin")}
       />
 
-      <main>
+      <main id="main">
         {vis.hero && (
           <HeroSection
             profile={data.profile}
@@ -216,7 +264,6 @@ export function PortfolioPage() {
             certificates={data.certificates}
             onInspectCertificate={handleSelectCertificate}
             onNavigateSection={navigateSection}
-            onOpenAdminProfile={() => handleOpenAdmin("/admin/profile")}
           />
         )}
 
@@ -230,6 +277,7 @@ export function PortfolioPage() {
         <ResearchSection
           certificates={data.certificates}
           onInspectDocument={handleSelectCertificate}
+          onOpenPrototype={prototype ? () => handleSelectProject(prototype) : undefined}
         />
 
         {vis.achievements && (
@@ -256,6 +304,8 @@ export function PortfolioPage() {
           />
         )}
 
+        <EventsGallerySection />
+
         {vis.contact && (
           <ContactAndFooterSection
             profile={data.profile}
@@ -263,7 +313,7 @@ export function PortfolioPage() {
             settings={data.settings}
             visibility={vis}
             onNavigateSection={navigateSection}
-            onOpenAdmin={() => handleOpenAdmin("/admin")}
+            onOpenAdmin={handleOpenAdmin}
           />
         )}
       </main>

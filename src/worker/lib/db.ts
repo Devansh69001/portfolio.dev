@@ -45,6 +45,7 @@ export function mapProfileRow(row: Record<string, unknown> | null): ProfileData 
     location: String(row.location ?? "[LOCATION]"),
     availabilityStatus: String(row.availability_status ?? "[AVAILABILITY STATUS]"),
     email: String(row.email ?? "[EMAIL ADDRESS]"),
+    phone: String(row.phone ?? ""),
     profileImageKey: row.profile_image_key ? String(row.profile_image_key) : null,
     profileImageCrop: safeParseJson<ImageCropSettings>(
       row.profile_image_crop_json as string | undefined,
@@ -107,6 +108,7 @@ export function mapCertificateRow(row: Record<string, unknown>): CertificateItem
     name: String(row.name),
     issuingOrg: String(row.issuing_org),
     issueDate: String(row.issue_date ?? ""),
+    category: String(row.category ?? ""),
     description: String(row.description ?? ""),
     credentialUrl: String(row.credential_url ?? ""),
     fileKey: row.file_key ? String(row.file_key) : null,

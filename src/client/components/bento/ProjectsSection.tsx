@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ExternalLink, FolderGit2, Github, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, ExternalLink, FolderGit2, Github, Images } from "lucide-react";
 import { type MouseEvent, useMemo, useState } from "react";
-import { isPlaceholderText, mediaUrl } from "@shared/placeholders";
+import { isPlaceholderText, thumbUrl } from "@shared/placeholders";
 import type { ProjectItem } from "@shared/types";
 import { getEnrichedProjectMeta, type ProjectCategory } from "../../lib/projectMetadata.ts";
 import { MagneticButton } from "./MagneticButton.tsx";
+import { projectGallery } from "./ProjectDetailModal.tsx";
 
 const CATEGORIES: ProjectCategory[] = [
   "All",
@@ -62,21 +63,20 @@ export function ProjectsSection({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            03 // CASE STUDIES &amp; SYSTEMS
+            03 // PROJECTS
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            Projects &amp; Evidence Inventory
+            Projects
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#A4AAB0]">
-            Select any card to launch an Object Wipe transition into problem framing, architecture
-            notes, visuals, and current status.
+            Open a project for its problem, design, screenshots, results and current limits.
           </p>
         </div>
 
         {/* Category Filter Bar */}
         <div
-          role="tablist"
-          aria-label="Filter projects by discipline"
+          role="group"
+          aria-label="Filter projects by field"
           className="flex flex-wrap gap-2"
         >
           {CATEGORIES.map((category) => {
@@ -102,7 +102,8 @@ export function ProjectsSection({
       {/* Modular Asymmetric Projects Bento Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-6 lg:grid-cols-12">
         {filtered.map(({ project, meta }, index) => {
-          const thumbSrc = mediaUrl(project.thumbnailKey);
+          const imageCount = projectGallery(project).length;
+          const thumbSrc = thumbUrl(project.thumbnailKey);
           const hasGithub = Boolean(project.githubUrl) && !isPlaceholderText(project.githubUrl);
           const hasLive = Boolean(project.liveUrl) && !isPlaceholderText(project.liveUrl);
 
@@ -136,25 +137,25 @@ export function ProjectsSection({
                     </span>
                   </div>
                   <span
-                    className={`rounded-md border px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider ${toneClasses(
-                      meta.evidenceTone,
+                    className={`rounded-md border px-2.5 py-0.5 text-xs ${toneClasses(
+                      meta.statusTone,
                     )}`}
                   >
-                    {meta.evidenceStatus}
+                    {meta.statusLabel}
                   </span>
                 </div>
 
-                {/* Real Visual Preview or Truthful System Schematic Placeholder */}
-                <button
+                                <button
                   type="button"
+                  aria-label={`Open project: ${project.title}`}
                   onClick={() => onSelectProject(project)}
-                  className="mt-4 block w-full cursor-pointer overflow-hidden rounded-xl border border-[#F2F4F1]/12 bg-[#151619] text-left focus:outline-none"
+                  className="relative mt-4 block w-full cursor-pointer overflow-hidden rounded-xl border border-[#F2F4F1]/12 bg-[#151619] text-left"
                 >
                   {thumbSrc ? (
                     <div className="aspect-[16/9] w-full overflow-hidden">
                       <img
                         src={thumbSrc}
-                        alt={project.title}
+                        alt=""
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
@@ -166,7 +167,6 @@ export function ProjectsSection({
                           <FolderGit2 className="h-3.5 w-3.5 text-[#FFC928]" />
                           {project.slug}
                         </span>
-                        <span>EVIDENCE RECORD</span>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {project.technologies.slice(0, 5).map((t) => (
@@ -180,26 +180,32 @@ export function ProjectsSection({
                       </div>
                     </div>
                   )}
+                  {imageCount > 1 && (
+                    <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-md bg-[#151619]/85 px-2 py-1 text-xs text-[#F2F4F1]">
+                      <Images className="h-3.5 w-3.5" />
+                      {imageCount} images
+                    </span>
+                  )}
                 </button>
 
                 <div className="mt-5">
                   <button
                     type="button"
                     onClick={() => onSelectProject(project)}
-                    className="cursor-pointer text-left focus:outline-none"
+                    className="cursor-pointer text-left"
                   >
                     <h3 className="font-display text-2xl font-bold tracking-tight text-[#F2F4F1] transition-colors group-hover:text-[#FFC928]">
                       {project.title}
                     </h3>
                   </button>
 
-                  <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#A4AAB0]">
-                    {meta.problem}
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#A4AAB0]">
+                    {project.description}
                   </p>
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech) => (
+                  {project.technologies.slice(0, 6).map((tech) => (
                     <span
                       key={tech}
                       className="rounded-md border border-[#F2F4F1]/12 bg-[#151619] px-2.5 py-1 font-mono-tech text-[11px] text-[#A4AAB0]"
@@ -211,11 +217,6 @@ export function ProjectsSection({
               </div>
 
               <div className="mt-6 border-t border-[#F2F4F1]/12 pt-4">
-                <p className="mb-3 flex items-start gap-2 text-xs text-[#A4AAB0]">
-                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFC928]" />
-                  <span className="line-clamp-2">{meta.limitations}</span>
-                </p>
-
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {hasGithub && (
@@ -225,7 +226,7 @@ export function ProjectsSection({
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#F2F4F1]/15 bg-[#151619] px-3 py-1.5 text-xs font-medium text-[#F2F4F1] transition-colors hover:border-[#FFC928]"
                       >
                         <Github className="h-3.5 w-3.5" />
-                        Repository
+                        Code
                       </MagneticButton>
                     )}
                     {hasLive && (
@@ -235,7 +236,7 @@ export function ProjectsSection({
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#FFC928]/60 bg-[#FFC928]/15 px-3 py-1.5 text-xs font-medium text-[#FFC928] transition-colors hover:bg-[#FFC928] hover:text-[#1C1D20]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Live Demo
+                        Live site
                       </MagneticButton>
                     )}
                   </div>
@@ -245,7 +246,7 @@ export function ProjectsSection({
                     strength={0.18}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#F2F4F1]/15 bg-[#151619] px-3.5 py-1.5 font-mono-tech text-xs font-medium text-[#F2F4F1] transition-colors hover:border-[#FFC928] hover:bg-[#FFC928] hover:text-[#1C1D20]"
                   >
-                    Case Study
+                    Details
                     <ArrowUpRight className="h-4 w-4" />
                   </MagneticButton>
                 </div>
@@ -254,6 +255,13 @@ export function ProjectsSection({
           );
         })}
       </div>
+
+      {selectedCategory === "All" && (
+        <p className="mt-6 text-sm text-[#A4AAB0]">
+          <strong className="font-semibold text-[#F2F4F1]">Earlier work:</strong> Kisan Sewa, a
+          Telegram bot for farmers. Its code has not been published.
+        </p>
+      )}
     </section>
   );
 }

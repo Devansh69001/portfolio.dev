@@ -1,6 +1,8 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { isStaticAssetKey, mediaUrl, thumbUrl } from "../src/shared/placeholders.ts";
 import type { PublicPortfolioPayload } from "../src/shared/types.ts";
+import { EVENTS } from "../src/client/lib/eventsGallery.ts";
 
 function extractSessionCookie(res: Response): string {
   const raw = res.headers.get("set-cookie");
@@ -68,15 +70,110 @@ describe("Storybook Portfolio Worker + D1 + R2", () => {
     const data = (await res.json()) as PublicPortfolioPayload;
     expect(data.profile.fullName).toBe("Devansh Gupta");
     expect(data.profile.professionalTitle).toContain("Artificial Intelligence & Data Science");
-    expect(data.skills.length).toBe(12);
+    expect(data.skills.length).toBe(13);
     expect(data.skills[0]?.name).toBe("Python");
-    expect(data.projects.length).toBe(6);
+    expect(data.projects.length).toBe(10);
     expect(data.projects.some((p) => p.slug === "icu-emergency-response-dashboard")).toBe(true);
     expect(data.projects.some((p) => p.slug === "ai-virtual-ceo-nceambt-2025")).toBe(true);
-    expect(data.certificates.length).toBe(17);
+    expect(data.certificates.length).toBe(26);
     expect(data.certificates.some((c) => c.id === "cert-infosys-explore-ml")).toBe(true);
     expect(data.certificates.some((c) => c.id === "cert-infosys-jira")).toBe(true);
     expect(data.certificates.some((c) => c.id === "cert-mathworks-dl")).toBe(true);
+  });
+
+  it("ships every referenced image with the code, so no clone or deploy shows empty cards", async () => {
+    // Keys only: the lazy glob lists the files that exist in public/ without loading them.
+    const shipped = new Set(
+      Object.keys(import.meta.glob("../public/portfolio/**/*.webp")).map((file) =>
+        file.replace("../public", ""),
+      ),
+    );
+    const res = await exports.default.fetch(new Request("https://example.com/api/portfolio"));
+    const data = (await res.json()) as PublicPortfolioPayload;
+
+    for (const cert of data.certificates) {
+      expect(cert.fileKey, `${cert.id} has no file`).toBeTruthy();
+      expect(cert.category, `${cert.id} has no category`).not.toBe("");
+    }
+    for (const project of data.projects) {
+      expect(project.thumbnailKey, `${project.slug} has no thumbnail`).toBeTruthy();
+      expect(project.images.length, `${project.slug} has no images`).toBeGreaterThan(0);
+      for (const image of project.images) expect(image.caption).not.toBe("");
+    }
+
+    const keys = [
+      data.profile.profileImageKey,
+      ...data.certificates.map((c) => c.fileKey),
+      ...data.projects.flatMap((p) => [p.thumbnailKey, ...p.images.map((i) => i.r2Key)]),
+      ...data.achievements.map((a) => a.supportingImageKey),
+      ...EVENTS.flatMap((event) => event.photos.map((photo) => photo.src)),
+    ];
+    for (const key of keys) {
+      expect(isStaticAssetKey(key), `${key} is not a committed asset`).toBe(true);
+      expect(shipped.has(mediaUrl(key)!), `missing file ${key}`).toBe(true);
+      expect(shipped.has(thumbUrl(key)!), `missing thumbnail for ${key}`).toBe(true);
+    }
+  });
+
+  it("maps only committed asset paths to static URLs and sends every other key to R2", () => {
+    expect(mediaUrl("/portfolio/certificates/a.webp")).toBe("/portfolio/certificates/a.webp");
+    expect(thumbUrl("/portfolio/certificates/a.webp")).toBe("/portfolio/certificates/a-thumb.webp");
+    expect(mediaUrl("certificate/a.pdf")).toBe("/media/certificate%2Fa.pdf");
+    expect(mediaUrl("//evil.example/a.webp")).toBe("/media/%2F%2Fevil.example%2Fa.webp");
+    expect(mediaUrl("/portfolio/../secret")).toBe("/media/%2Fportfolio%2F..%2Fsecret");
+    expect(mediaUrl(null)).toBeNull();
+  });
+
+  it("publishes the confirmed contact number and keeps it when an update omits it", async () => {
+    const before = (await (
+      await exports.default.fetch(new Request("https://example.com/api/portfolio"))
+    ).json()) as PublicPortfolioPayload;
+    expect(before.profile.phone).toBe("+91 8081991533");
+
+    const cookie = await setupAndLoginAdmin();
+    const { id: _id, updatedAt: _updatedAt, phone: _phone, ...withoutPhone } = before.profile;
+    const put = (body: unknown) =>
+      exports.default.fetch(
+        new Request("https://example.com/api/admin/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Cookie: cookie },
+          body: JSON.stringify(body),
+        }),
+      );
+    const kept = await put(withoutPhone);
+    expect(kept.status).toBe(200);
+    expect(((await kept.json()) as { phone: string }).phone).toBe("+91 8081991533");
+    expect((await put({ ...withoutPhone, phone: "javascript:alert(1)" })).status).toBe(400);
+  });
+
+  it("drops honeypot messages and limits repeated contact messages per address", async () => {
+    const send = (ip: string, extra: Record<string, string> = {}) =>
+      exports.default.fetch(
+        new Request("https://example.com/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "cf-connecting-ip": ip },
+          body: JSON.stringify({
+            name: "Visitor",
+            email: "visitor@example.com",
+            message: "Hello there",
+            ...extra,
+          }),
+        }),
+      );
+    const count = async () =>
+      (await env.DB.prepare("SELECT COUNT(*) AS n FROM contact_messages").first<{ n: number }>())!.n;
+
+    const start = await count();
+    const bot = await send("203.0.113.9", { websiteTrap: "https://spam.example" });
+    expect(bot.status).toBe(201);
+    expect(await count()).toBe(start);
+
+    for (let i = 0; i < 5; i++) expect((await send("203.0.113.10")).status).toBe(201);
+    const blocked = await send("203.0.113.10");
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).toBeTruthy();
+    expect((await send("203.0.113.11")).status).toBe(201);
+    expect(await count()).toBe(start + 6);
   });
 
   it("blocks unauthenticated requests to all protected admin endpoints", async () => {

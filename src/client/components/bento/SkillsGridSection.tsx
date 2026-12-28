@@ -74,14 +74,13 @@ export function SkillsGridSection({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            07 // TECHNICAL CAPABILITIES
+            07 // SKILLS
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            Technical Skills &amp; Evidence Map
+            Technical Skills
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#A4AAB0]">
-            Grouped by engineering domain and linked directly to supporting projects, repositories,
-            research presentations, and verified coursework—without arbitrary percentage bars.
+            Grouped by field, with where I used or learned each one.
           </p>
         </div>
 
@@ -172,9 +171,13 @@ export function SkillsGridSection({
                           <MagneticButton
                             onClick={() => onNavigateSection(targetId)}
                             strength={0.16}
-                            className="inline-flex cursor-pointer items-center gap-1 font-mono-tech text-[10px] text-[#FFC928] transition-colors hover:text-[#F2F4F1]"
+                            className="inline-flex min-h-7 cursor-pointer items-center gap-1 font-mono-tech text-[11px] text-[#FFC928] transition-colors hover:text-[#F2F4F1]"
                           >
-                            Evidence
+                            {targetId === "certificates"
+                              ? "See certificates"
+                              : targetId === "research"
+                                ? "See research"
+                                : "See projects"}
                             <ArrowUpRight className="h-3 w-3" />
                           </MagneticButton>
                         </div>

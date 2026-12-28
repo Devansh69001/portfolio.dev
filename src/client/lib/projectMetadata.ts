@@ -7,140 +7,315 @@ export type ProjectCategory =
   | "Software Development"
   | "IoT & Prototyping";
 
-export type CertificateCategory =
-  | "All"
-  | "Awards & Research"
-  | "ML & Data Science"
-  | "Cloud & Serverless"
-  | "Web & Tools";
+export const CERTIFICATE_CATEGORIES = [
+  "Awards & Research",
+  "AI & Machine Learning",
+  "Programming & Data",
+  "Cloud & Serverless",
+  "Web & Tools",
+  "Events & Workshops",
+] as const;
+
+export type CertificateCategory = (typeof CERTIFICATE_CATEGORIES)[number];
 
 export interface EnrichedProjectMeta {
   category: Exclude<ProjectCategory, "All">;
-  evidenceStatus: string;
-  evidenceTone: "teal" | "gold" | "neutral";
+  /** Short badge shown on the card. */
+  statusLabel: string;
+  statusTone: "teal" | "gold" | "neutral";
+  /** Individual, team, academic or hackathon work. */
+  workType: string;
+  period: string;
   problem: string;
+  objective: string;
   contribution: string;
+  /** Main stages, in the order data moves through them. */
+  architecture: string[];
   features: string[];
+  results: string[];
   limitations: string;
-  architectureVersions?: Array<{
-    source: string;
-    stack: string;
-    note: string;
-  }>;
-  collaborationNote?: string;
 }
 
 const PROJECT_META_BY_SLUG: Record<string, EnrichedProjectMeta> = {
   "icu-emergency-response-dashboard": {
     category: "Software Development",
-    evidenceStatus: "VERIFIED 1ST PLACE AWARD",
-    evidenceTone: "gold",
+    statusLabel: "1st place, IGNITE AI 2026",
+    statusTone: "gold",
+    workType: "College project exhibition",
+    period: "Repository from Dec 2025, updated Dec 2026",
     problem:
-      "Intensive Care Unit teams track continuous patient observations, equipment readiness, and care workflows across fragmented records, slowing clinical situational awareness.",
+      "ICU staff watch many beds at once. Bedside alarms are noisy and rarely say why they went off, and patient records sit in several places.",
+    objective:
+      "Turn each new reading into an alert that explains itself, and record who responded and how quickly.",
     contribution:
-      "Designed and documented a modular multi-role ICU management architecture (Staff, Patients, Doctor Services, Nurse Services, Equipment, and Reporting) and presented the live prototype at DBIT IGNITE AI 2026.",
+      "Built the dashboard, alert rules and documentation in the public repository, and presented the project at IGNITE AI 2026.",
+    architecture: [
+      "Readings entered or simulated",
+      "Rule checks and 2-hour trend detection",
+      "Explained alerts with sound",
+      "Acknowledge and resolve",
+      "Audit log and response tracker",
+    ],
     features: [
-      "Six service domains: Staff, Patients, Doctor Services, Nurse Services, Equipment, and Reporting",
-      "REST API endpoints documented with Swagger / OpenAPI specifications",
-      "JWT-based authentication & role-scoped administrative workflows",
-      "Responsive monitoring interface built around Bootstrap 5 templates",
+      "Checks heart rate, SpO₂, blood pressure and temperature against configurable limits",
+      "Warns about worsening trends before a limit is crossed, and marks readings older than 30 minutes as stale",
+      "Reads uploaded documents locally and warns when one names a different patient",
+      "Shift handover between clinicians and separate admin, doctor and nurse roles",
+    ],
+    results: [
+      "First place at AI Project Carnival Day, DBIT, 13 March 2026",
+      "108 automated tests in the repository",
     ],
     limitations:
-      "Award certificate confirms 1st Place at DBIT AI Project Carnival Day (13 Mar 2026); LinkedIn associates the win with this project. Public GitHub documentation describes Django/MySQL while a LinkedIn post describes PostgreSQL/WebSockets—canonical deployment & clinical pilot benchmarks are pending.",
-    architectureVersions: [
-      {
-        source: "GitHub Repository Documentation (I.C.U-Management-System)",
-        stack: "Django, Django REST Framework, MySQL (Django ORM), HTML/CSS/JS, Bootstrap 5, JWT, OpenAPI",
-        note: "Primary inspectable documentation across 6 modular healthcare service areas.",
-      },
-      {
-        source: "Public Project Update (LinkedIn)",
-        stack: "Django backend, ML prediction layer, PostgreSQL, WebSockets, real-time alert stream",
-        note: "Reported extended iteration; awaits consolidated source commit verification.",
-      },
+      "Prototype with fictional patients. Readings are typed in or simulated, no bedside device is connected, and it has no medical approval. Alerts come from rules, not machine learning.",
+  },
+  trinetra: {
+    category: "AI / Machine Learning",
+    statusLabel: "SIH 2026 problem SIH26146",
+    statusTone: "gold",
+    workType: "Hackathon project, Team Sentinels",
+    period: "2026",
+    problem:
+      "Bitcoin transactions show addresses, not people. Investigators need a way to connect transactions with network activity and decide what to look at first.",
+    objective:
+      "Rank suspicious entities, explain each ranking, and export evidence an analyst can check, all without internet access.",
+    contribution:
+      "Maintains the public repository with the pipeline, models and dashboard. The project was made for a Smart India Hackathon team entry; individual roles are not documented there.",
+    architecture: [
+      "Ingest and validate CSV, JSON or XML",
+      "DuckDB store",
+      "Entity, IP and graph linking",
+      "73-feature store",
+      "XGBoost and isolation forest",
+      "Ranked alerts with SHAP reasons",
+      "FastAPI and React dashboard",
     ],
-    collaborationNote:
-      "Healthcare stakeholder discussions noted with Regency Healthcare & Cardiology in a public project update. Formal MoU, second hospital details, and disbursement/pilot documentation remain under verification.",
+    features: [
+      "Link analysis graph, watchlists and case workflow for analysts",
+      "Seven modelled laundering and fraud patterns, such as mixers and peeling chains",
+      "Evidence export with SHA-256 hashes",
+      "Runs fully offline and listens only on the local machine",
+    ],
+    results: [
+      "98% precision in the top 100 alerts on the project's synthetic benchmark",
+      "PR-AUC 0.475 against a 0.036 baseline on the same synthetic data",
+      "219 automated tests in the repository",
+    ],
+    limitations:
+      "Every label comes from the project's own data generator, so the scores show pattern recovery, not real-world accuracy. Linking an IP to a wallet is a lead, never an identification.",
+  },
+  "ai-powered-vertical-erp": {
+    category: "Software Development",
+    statusLabel: "Final-year major project",
+    statusTone: "teal",
+    workType: "Academic team of four",
+    period: "Jul 2026 – present (AY 2026–27)",
+    problem:
+      "For a CCTV installer, stock does not just leave a warehouse. It travels on a van, gets installed, comes back, and sometimes comes back broken. Generic ERPs record all of that as one stock issue.",
+    objective:
+      "Model that full loop, so stock, jobs, invoices and technician payments always agree.",
+    contribution:
+      "Team member and maintainer of the public repository. The report does not divide the work between the four authors, so it is credited to the team.",
+    architecture: [
+      "Next.js and Material UI screens",
+      "NestJS API on Fastify",
+      "Domain layer with no infrastructure imports",
+      "Append-only stock ledger",
+      "PostgreSQL through Prisma",
+    ],
+    features: [
+      "Consignments: issue stock to a technician, record what was installed, returned or defective, then reconcile",
+      "Technician settlement stays blocked until the stock reconciles",
+      "Procurement, quotations, GST invoicing, contracts and automation rules",
+      "One pricing and tax engine behind every document",
+    ],
+    results: ["899 automated tests reported in the README, with API tests against a real PostgreSQL database"],
+    limitations:
+      "In development, not deployed. The AI and document-reading features have connection points in the code but no provider is configured. The screenshot shows seed data.",
+  },
+  evidencerag: {
+    category: "AI / Machine Learning",
+    statusLabel: "Open source, MIT",
+    statusTone: "neutral",
+    workType: "Personal project",
+    period: "Sep 2026",
+    problem:
+      "Chatbots answer confidently even when the documents say nothing about the question, and it is hard to check where an answer came from.",
+    objective: "Answer only from the uploaded documents, show the exact source, and decline when the evidence is weak.",
+    contribution: "Sole author of the commits in the public repository.",
+    architecture: [
+      "Parse and chunk PDF, DOCX or TXT",
+      "Vector search and BM25",
+      "Rank fusion and cross-encoder rerank",
+      "Evidence strength check",
+      "Answer with verified quotes",
+    ],
+    features: [
+      "Citations open the original file at the cited page",
+      "Quotes are checked against the source text before they are shown",
+      "Declines to answer when evidence is too weak",
+      "Works with OpenAI-compatible models, Ollama or no model at all",
+    ],
+    results: [
+      "On its 54-question benchmark: Recall@5 100%, MRR 0.964, 85% of answers correct",
+      "Declined 88% of the questions that had no answer in the documents",
+      "75 automated tests in the repository",
+    ],
+    limitations:
+      "The benchmark is small, using five documents written for it, and the recorded run used the built-in extractive mode. Scanned PDFs are not supported.",
+  },
+  dataforge: {
+    category: "Data & Analytics",
+    statusLabel: "Open source, MIT",
+    statusTone: "neutral",
+    workType: "Personal project",
+    period: "Sep – Dec 2026",
+    problem:
+      "Raw business data arrives in different formats with missing, duplicate and invalid rows. Loading it straight into reports hides those problems.",
+    objective:
+      "Build a repeatable pipeline that catches bad rows, keeps them with the reason, and produces tables people can trust.",
+    contribution: "Sole author of the commits in the public repository.",
+    architecture: [
+      "Six sources: CSV, JSON, NDJSON, REST and logs",
+      "Bronze",
+      "76 quality rules and quarantine",
+      "Silver",
+      "Gold",
+      "PostgreSQL and dbt marts",
+      "FastAPI and Streamlit",
+    ],
+    features: [
+      "Rejected rows are kept with the rule that failed, the source and the batch",
+      "25-task Airflow DAG with retries and monitoring tables",
+      "Rerunning a batch does not create duplicates",
+      "Schema drift detection at ingestion",
+    ],
+    results: [
+      "About 1.13 million synthetic rows processed",
+      "41 pytest tests and 68 dbt tests in the repository",
+    ],
+    limitations: "Runs on one machine with synthetic data. It is batch only, with no streaming.",
+  },
+  flowmesh: {
+    category: "Software Development",
+    statusLabel: "Working prototype",
+    statusTone: "neutral",
+    workType: "Personal project",
+    period: "Sep – Dec 2026",
+    problem:
+      "Chaining AI calls and HTTP requests in scripts makes failures hard to see, retry or stop.",
+    objective: "Let people draw a workflow, run it, and see exactly what each step did.",
+    contribution: "Sole author of the commits in the public repository.",
+    architecture: [
+      "Next.js canvas editor",
+      "FastAPI service",
+      "Graph checks",
+      "Execution engine",
+      "Seven node types",
+      "Run history in PostgreSQL",
+    ],
+    features: [
+      "Retries, timeouts and cancellation for each step",
+      "Expressions run in a restricted evaluator, without Python's eval",
+      "HTTP steps block requests to internal addresses",
+      "Works with OpenAI, Ollama or a built-in mock provider",
+    ],
+    results: ["242 automated tests in the repository", "12 of 12 documented reliability cases pass"],
+    limitations:
+      "Uses the mock AI provider by default. Access is a shared key without user accounts, runs do not survive a server restart, and loops are not supported.",
+  },
+  sqlpilot: {
+    category: "Data & Analytics",
+    statusLabel: "Working prototype",
+    statusTone: "neutral",
+    workType: "Personal project",
+    period: "Sep – Dec 2026",
+    problem:
+      "Business users have questions about their data but do not write SQL, and letting a language model query a database directly is risky.",
+    objective: "Turn plain-English questions into SQL that is checked before it runs and can only read data.",
+    contribution: "Sole author of the commits in the public repository.",
+    architecture: [
+      "Question screening",
+      "Schema lookup",
+      "LLM writes SQL",
+      "Syntax tree validation",
+      "Safety checks",
+      "Read-only PostgreSQL role",
+      "Chart and explanation",
+    ],
+    features: [
+      "Eight safety layers, including a database role that cannot write",
+      "Failed queries go back to the model with the error, within a retry limit",
+      "Picks a chart type and explains the query",
+      "Runs with a local model through Ollama",
+    ],
+    results: [
+      "70.7% correct results on a 58-question benchmark with qwen2.5-coder 7B, up from 63.8%",
+      "90.9% of 22 adversarial inputs handled safely in the first recorded run",
+    ],
+    limitations:
+      "A valid query can still answer the wrong question, so results need checking. On a laptop without a GPU one answer takes 30 to 120 seconds.",
   },
   "ai-virtual-ceo-nceambt-2025": {
     category: "AI / Machine Learning",
-    evidenceStatus: "VERIFIED CONFERENCE PRESENTATION",
-    evidenceTone: "teal",
+    statusLabel: "Presented at NCEAMBT 2025",
+    statusTone: "teal",
+    workType: "Academic research",
+    period: "2025",
     problem:
-      "Modern organizations generate high-volume financial, operational, and market telemetry, raising a research question on how far executive decision workflows can be modeled algorithmically without compromising governance.",
-    contribution:
-      "Authored the research paper, presented the 15-slide NCEAMBT 2025 conference deck (Paper ID: P042), and implemented the modular Python `VirtualCEO` simulation prototype comparing downturn vs. growth recommendations.",
+      "Companies already use AI for forecasting and reporting. How far could the same tools go into strategic decisions, and where should a person stay in charge?",
+    objective: "Propose a framework for an AI decision-maker and test the idea with a small simulation.",
+    contribution: "First author of the paper, author of the Python prototype and presenter at the conference.",
+    architecture: ["Input layer: company and market data", "Processing layer: scoring", "Decision layer: recommendation"],
     features: [
-      "Three-layer architecture: Input Layer -> Analytics/ML/NLP Processing Layer -> Decision Layer",
-      "Object-oriented Python `VirtualCEO` class evaluating profit, competition, and growth scores",
-      "Scenario outputs contrast cost-reduction survival paths with high-ROI expansion strategies",
-      "Explicit human-in-the-loop ethical governance framework highlighting empathy & accountability limits",
+      "A Python class that scores revenue, expenses and competition for each quarter",
+      "Recommends cutting costs, growing or staying balanced",
+      "Discussion of ethics, accountability and human oversight",
     ],
+    results: ["Presented at NCEAMBT 2025, 26–27 September 2025, paper ID P042"],
     limitations:
-      "Conceptual framework and synthetic/illustrative scenario simulation rather than an autonomous production enterprise system; conference presentation is verified by certificate while official proceedings indexing and final author/adviser metadata remain unverified.",
+      "A concept study. The prototype uses simple rules, some random values and example numbers. It was not trained or tested on company data.",
   },
   "gesture-controlled-iot-car": {
     category: "IoT & Prototyping",
-    evidenceStatus: "IDEATHON PROTOTYPE",
-    evidenceTone: "teal",
-    problem:
-      "Conventional rover navigation relies on rigid wired controllers or manual joysticks instead of natural human kinematic gesture input.",
-    contribution:
-      "Collaborated on the team hardware/embedded prototype presented at DBIT AARAMBH-2024 Ideathon, translating hand movement telemetry into directional motor actuation.",
-    features: [
-      "Hand-gesture motion capture & encoding",
-      "Wireless command transmission to vehicle receiver",
-      "Arduino microcontroller motor-driver actuation across a four-wheel chassis",
-    ],
-    limitations:
-      "AARAMBH-2024 participation (7–8 May 2024) is verified by official certificate and prototype photo; dedicated source repository and formal shortlist letter are pending attachment.",
+    statusLabel: "Ideathon prototype",
+    statusTone: "neutral",
+    workType: "Hackathon team",
+    period: "May 2024",
+    problem: "Remote-controlled vehicles usually need a joystick. Hand gestures can be a more natural control.",
+    objective: "Drive a small car by tilting a hand.",
+    contribution: "Built and demonstrated with a team. Individual roles were not recorded.",
+    architecture: ["Hand movement sensed", "Wireless link", "Arduino", "Motor driver", "Four-wheel chassis"],
+    features: ["Hand gestures mapped to direction", "Wireless control", "On-board LCD module"],
+    results: ["Shown at the AARAMBH-2024 Ideathon, DBIT, 7–8 May 2024"],
+    limitations: "A demonstration model. The source code and circuit diagram are not published.",
   },
   "machine-learning-dataset-notebooks": {
     category: "Data & Analytics",
-    evidenceStatus: "VERIFIED PUBLIC REPO",
-    evidenceTone: "neutral",
-    problem:
-      "Exploring structured exploratory data analysis (EDA), feature visualization, and regression modeling workflows across tabular biomedical and pricing datasets.",
-    contribution:
-      "Maintained two Jupyter exploratory notebooks (`Cancer Dataset Visualization` and `Car Dataset Visualization`) alongside `car_data.csv` and serialized regression artifact `lrmodel.sav`.",
+    statusLabel: "Coursework",
+    statusTone: "neutral",
+    workType: "Individual coursework",
+    period: "Mar 2025",
+    problem: "Practise the full path from raw table to evaluated model on two well-known datasets.",
+    objective: "Clean the data, explore it with plots, train a model and measure it.",
+    contribution: "Individual work.",
+    architecture: ["Load and clean", "Explore with plots", "Train", "Evaluate on held-out data"],
     features: [
-      "Cancer dataset visualization & exploratory statistical plots",
-      "Car valuation dataset exploration paired with saved `lrmodel.sav` artifact",
-      "Reproducible Python / Pandas / Matplotlib notebook workflow on public GitHub",
+      "Breast cancer classification with a random forest",
+      "Used-car price prediction with linear regression",
     ],
-    limitations:
-      "Exploratory coursework artifact; formal dataset license citations, cross-validation splits, and audited benchmark metrics are being documented.",
-  },
-  "trinetra-sih-concept": {
-    category: "AI / Machine Learning",
-    evidenceStatus: "IN PROGRESS — CONCEPT REPO",
-    evidenceTone: "neutral",
-    problem:
-      "Exploring anomaly detection and pattern intelligence across public Bitcoin transaction traffic for fraud/risk triage.",
-    contribution:
-      "Defined initial Smart India Hackathon concept framing and initialized public GitHub placeholder repository `Trinetra` under `@Devansh69001`.",
-    features: [
-      "Concept scope focused on crypto-transaction traffic heuristics & anomaly flagging",
-      "Initialized repository placeholder reserved for structured source upload",
+    results: [
+      "Breast cancer: 96.5% test accuracy (110 of 114)",
+      "Car price: R² 0.60, mean absolute error 2.03",
     ],
-    limitations:
-      "Repository page currently contains no source implementation or SIH selection documentation; listed transparently as work in progress.",
+    limitations: "Early learning notebooks with a single train/test split and no cross-validation.",
   },
-  "dataforge-evidencerag-concepts": {
-    category: "Data & Analytics",
-    evidenceStatus: "IN PROGRESS — CONCEPT SUITE",
-    evidenceTone: "neutral",
-    problem:
-      "Bridging evidence-grounded retrieval-augmented generation (EvidenceRAG), data pipeline workflows (DataForge), workflow automation (FlowMesh), and ERP inventory logic.",
-    contribution:
-      "Initialized modular concept repositories (`EvidenceRAG`, `DataForge`, `FlowMesh`, `AI-Powered-ERP-Inventory-Management-System`) for active coursework & engineering sprints.",
-    features: [
-      "Target architecture explorations across ETL data lineage, grounded document QA, and workflow orchestration",
-      "Clear separation from verified completed deliverables pending source commits and demos",
-    ],
-    limitations:
-      "Repositories currently represent initialized engineering tracks without public source commits or deployed endpoints.",
-  },
+};
+
+/** Slugs used before the projects were split up; old links still open the right page. */
+export const RENAMED_PROJECT_SLUGS: Record<string, string> = {
+  "trinetra-sih-concept": "trinetra",
+  "dataforge-evidencerag-concepts": "evidencerag",
 };
 
 export function getEnrichedProjectMeta(project: ProjectItem): EnrichedProjectMeta {
@@ -153,38 +328,38 @@ export function getEnrichedProjectMeta(project: ProjectItem): EnrichedProjectMet
     category = "IoT & Prototyping";
   } else if (/pandas|tableau|power bi|analytics|matplotlib|sql|data/.test(techJoined)) {
     category = "Data & Analytics";
-  } else if (/machine learning|ai|deep learning|nlp|rag|llm/.test(techJoined)) {
+  } else if (/machine learning|\bai\b|deep learning|nlp|\brag\b|llm/.test(techJoined)) {
     category = "AI / Machine Learning";
   }
 
+  // Projects added in the CMS have only a description, so the optional parts stay empty.
   return {
     category,
-    evidenceStatus: project.githubUrl ? "ACTIVE ENTRY" : "DRAFT / SLOT",
-    evidenceTone: "neutral",
+    statusLabel: project.liveUrl ? "Live" : "Project",
+    statusTone: "neutral",
+    workType: "",
+    period: "",
     problem: project.description,
-    contribution: "Documented directly via the Portfolio Admin CMS.",
-    features: project.technologies.length > 0 ? [`Built around ${project.technologies.join(", ")}`] : [],
-    limitations: project.liveUrl
-      ? "Live link and repository verified by portfolio maintainer."
-      : "Live deployment link not yet attached.",
+    objective: "",
+    contribution: "",
+    architecture: [],
+    features: [],
+    results: [],
+    limitations: "",
   };
 }
 
-export function categorizeCertificate(cert: CertificateItem): Exclude<CertificateCategory, "All"> {
+export function categorizeCertificate(cert: CertificateItem): CertificateCategory {
+  const stored = CERTIFICATE_CATEGORIES.find((name) => name === cert.category);
+  if (stored) return stored;
+
   const text = `${cert.name} ${cert.issuingOrg} ${cert.description}`.toLowerCase();
-  if (/nceambt|paper|ignite|solveexpo|first place|first rank/.test(text)) {
-    return "Awards & Research";
-  }
-  if (/aws|serverless|lambda/.test(text)) {
-    return "Cloud & Serverless";
-  }
-  if (/web development|full stack|tableau|power bi|jira|ai skills passport/.test(text)) {
-    return "Web & Tools";
-  }
-  if (/machine learning|deep learning|matlab|data science|association|python/.test(text)) {
-    return "ML & Data Science";
-  }
-  return "Web & Tools";
+  if (/paper|first place|first rank|1st place|1st rank/.test(text)) return "Awards & Research";
+  if (/aws|serverless|lambda|cloud/.test(text)) return "Cloud & Serverless";
+  if (/web development|full stack|jira/.test(text)) return "Web & Tools";
+  if (/machine learning|deep learning|\bai\b/.test(text)) return "AI & Machine Learning";
+  if (/matlab|data|python|tableau|power bi|sql/.test(text)) return "Programming & Data";
+  return "Events & Workshops";
 }
 
 export type SkillGroupName =
@@ -221,7 +396,7 @@ export function groupSkillDomain(skill: SkillItem): {
     group = "Web Development";
   } else if (/analytics|tableau|power bi|sql|database|data engineering/.test(name)) {
     group = "Data & Analytics";
-  } else if (/machine learning|deep learning|matlab|ai|research/.test(name)) {
+  } else if (/machine learning|deep learning|matlab|ai|research|rag|llm/.test(name)) {
     group = "AI & Machine Learning";
   }
 
@@ -244,7 +419,7 @@ export interface TimelineMilestone {
   dateLabel: string;
   title: string;
   organisation: string;
-  kind: "Academic" | "Project" | "Research" | "Competition" | "Certification";
+  kind: "Academic" | "Project" | "Research" | "Competition" | "Certification" | "Event";
   summary: string;
   evidenceNote: string;
 }
@@ -254,90 +429,120 @@ export const CHRONOLOGICAL_JOURNEY_MILESTONES: TimelineMilestone[] = [
     id: "j-dbit-start",
     dateLabel: "2023 — Present",
     title: "B.E. Artificial Intelligence & Data Science",
-    organisation: "Don Bosco Institute of Technology (DBIT), Bengaluru • VTU",
+    organisation: "Don Bosco Institute of Technology, Bengaluru (VTU)",
     kind: "Academic",
     summary:
-      "Pursuing undergraduate engineering in AI & Data Science (self-reported CGPA 8.5/10), building depth across ML algorithms, relational databases, Python development, and systems architecture.",
-    evidenceNote: "Public profile & DBIT certificates",
+      "Started the degree and the coursework in programming, databases and machine learning that everything below builds on.",
+    evidenceNote: "CGPA 8.5/10, self-reported",
   },
   {
     id: "j-techkriti-24",
     dateLabel: "14–17 Mar 2024",
-    title: "Techkriti'24 Project Certificates",
-    organisation: "IIT Kanpur Students' Gymkhana",
-    kind: "Certification",
+    title: "Techkriti'24 at IIT Kanpur",
+    organisation: "Students' Gymkhana, IIT Kanpur",
+    kind: "Competition",
     summary:
-      "Awarded project-completion certificates for Stock Investment and Startup Workshop events at Techkriti'24.",
-    evidenceNote: "2 completion certificates",
+      "Completed two festival projects, Stock Investment and Startup Workshop.",
+    evidenceNote: "2 certificates",
   },
   {
     id: "j-aarambh-24",
     dateLabel: "7–8 May 2024",
-    title: "AARAMBH-2024 IoT Ideathon — Gesture-Controlled Car",
+    title: "Gesture-controlled car at AARAMBH-2024",
     organisation: "Don Bosco Institute of Technology, Bengaluru",
     kind: "Competition",
     summary:
-      "Presented a team-built four-wheel wireless gesture-controlled vehicle powered by an Arduino motor control subsystem.",
-    evidenceNote: "Ideathon participation certificate & hardware photo",
+      "First hardware build: a four-wheel car driven by hand gestures, made with a team for the Ideathon.",
+    evidenceNote: "Certificate and photo",
   },
   {
     id: "j-bi-24",
     dateLabel: "13–14 Sep 2024",
-    title: "Interactive Dashboards with Tableau & Power BI",
-    organisation: "DBIT — Dept. of AI & Data Science",
+    title: "Tableau and Power BI workshop",
+    organisation: "AI & DS Department, DBIT",
     kind: "Certification",
     summary:
-      "Completed two-day hands-on workshop focused on visual analytics, KPI composition, and business intelligence storytelling.",
-    evidenceNote: "Workshop certificate",
+      "Two days on building interactive dashboards.",
+    evidenceNote: "Certificate",
   },
   {
     id: "j-python-ml-25",
     dateLabel: "Dec 2024 — Jun 2025",
-    title: "Python, Data Structures & Machine Learning Foundations",
-    organisation: "Infosys Springboard & Vodafone Idea Foundation / VOIS",
+    title: "Python and machine learning foundations",
+    organisation: "Infosys Springboard and Vodafone Idea Foundation / VOIS",
     kind: "Certification",
     summary:
-      "Completed Python for Data Science, Association Analysis using Python, DSA using Python Part 1, VOIS Intro to ML (ID: VFLMS25_131247), and Explore ML using Python.",
-    evidenceNote: "5 verified course certificates",
+      "Five courses in Python, data structures, association analysis and machine learning, plus two first notebooks on GitHub.",
+    evidenceNote: "5 certificates",
   },
   {
     id: "j-mathworks-25",
-    dateLabel: "1 & 14 Sep 2025",
-    title: "MATLAB, Machine Learning & Deep Learning Onramps",
+    dateLabel: "Sep 2025",
+    title: "MATLAB, machine learning and deep learning",
     organisation: "MathWorks Training Services",
     kind: "Certification",
     summary:
-      "Completed all three self-paced numerical computing, ML, and deep learning tracks backed by 100% progress reports.",
-    evidenceNote: "3 certificates + 100% progress reports",
+      "Finished three MathWorks Onramp courses.",
+    evidenceNote: "3 certificates",
   },
   {
     id: "j-nceambt-25",
     dateLabel: "26–27 Sep 2025",
-    title: "National Conference Paper Presentation — NCEAMBT 2025",
-    organisation: "Sree Siddaganga College of Arts, Science & Commerce, Tumakuru",
+    title: "First conference paper",
+    organisation: "NCEAMBT 2025, Sree Siddaganga College, Tumakuru",
     kind: "Research",
     summary:
-      "Presented Paper P042 \"Artificial Intelligence as a Virtual CEO: A Conceptual Framework and Prototype\" along with a 15-slide conference deck & Python simulation prototype.",
-    evidenceNote: "AICTE-sponsored Presentation Certificate PDF + Paper",
+      "Presented \"Artificial Intelligence as a Virtual CEO\" with a Python prototype.",
+    evidenceNote: "Certificate of Presentation",
   },
   {
-    id: "j-aws-edunet-25",
-    dateLabel: "Nov 2025 — 2026",
-    title: "AWS Serverless Architecture, JIRA & Full-Stack AI Web Dev",
-    organisation: "Infosys Springboard & Edunet Foundation / AICTE",
+    id: "j-aws-25",
+    dateLabel: "Nov 2025",
+    title: "AWS serverless and JIRA courses",
+    organisation: "Infosys Springboard",
     kind: "Certification",
     summary:
-      "Completed four AWS Serverless/Lambda architecture courses, JIRA Administration, and the Next Gen Employability Full Stack Web Development with AI Tools programme.",
-    evidenceNote: "Course & employability certificates",
+      "Four courses on AWS Lambda and serverless design, and one on JIRA administration.",
+    evidenceNote: "5 certificates",
   },
   {
-    id: "j-awards-26",
-    dateLabel: "Mar 2026 & 2026",
-    title: "First Place at DBIT IGNITE AI 2026 & First Rank at SolveExpo '26",
-    organisation: "DBIT Bengaluru & JNCT Bhopal (Team Bio-Bots)",
+    id: "j-ignite-26",
+    dateLabel: "13 Mar 2026",
+    title: "First place at IGNITE AI 2026",
+    organisation: "Don Bosco Institute of Technology, Bengaluru",
     kind: "Project",
     summary:
-      "Secured 1st Place at DBIT AI Project Carnival Day (associated with ICU Emergency Response Dashboard) and 1st Rank with Team Bio-Bots at SolveExpo '26.",
-    evidenceNote: "2 verified 1st-place/1st-rank award certificates",
+      "Won the AI Project Carnival Day exhibition with the ICU dashboard.",
+    evidenceNote: "Award certificate",
+  },
+  {
+    id: "j-cyseck-26",
+    dateLabel: "17 Mar 2026",
+    title: "CySecK Annual Cybersecurity Conference",
+    organisation: "CySecK, Bengaluru",
+    kind: "Event",
+    summary:
+      "Attended the 2025–26 conference as a student.",
+    evidenceNote: "Photos",
+  },
+  {
+    id: "j-solveexpo-26",
+    dateLabel: "30 Mar 2026",
+    title: "First rank at SolveExpo '26",
+    organisation: "Jai Narain College of Technology, Bhopal",
+    kind: "Competition",
+    summary:
+      "First rank in a problem-solving and startup innovation competition.",
+    evidenceNote: "Certificate, trophy and photo",
+  },
+  {
+    id: "j-build-26",
+    dateLabel: "Jul 2026 — Present",
+    title: "Final-year project and open-source builds",
+    organisation: "DBIT and personal work",
+    kind: "Project",
+    summary:
+      "Started Vertical ERP with a team of four, prepared Trinetra for Smart India Hackathon 2026, and published EvidenceRAG, DataForge, FlowMesh and SQLPilot.",
+    evidenceNote: "Public GitHub repositories",
   },
 ];

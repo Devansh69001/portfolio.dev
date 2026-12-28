@@ -32,20 +32,19 @@ export function JourneyTimelineSection({ experiences }: { experiences: Experienc
   return (
     <section
       id="journey"
-      aria-label="Education and Engineering Journey"
+      aria-label="Education, training and journey"
       className="mx-auto max-w-7xl border-t border-[#F2F4F1]/12 px-4 py-16 sm:px-8 sm:py-24"
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            06 // CHRONOLOGY &amp; FOUNDATION
+            06 // JOURNEY
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            Education &amp; Engineering Journey
+            Education, Training &amp; Journey
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#A4AAB0]">
-            Dated academic, project, competition, research, and certification milestones backed by
-            uploaded certificates and profile records.
+            How I got from a first hardware prototype to the projects above.
           </p>
         </div>
       </div>

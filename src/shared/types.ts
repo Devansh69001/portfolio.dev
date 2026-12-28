@@ -16,6 +16,7 @@ export interface ProfileData {
   location: string;
   availabilityStatus: string;
   email: string;
+  phone: string;
   profileImageKey: string | null;
   profileImageCrop: ImageCropSettings;
   resumeFileKey: string | null;
@@ -72,6 +73,7 @@ export interface CertificateItem {
   name: string;
   issuingOrg: string;
   issueDate: string;
+  category: string;
   description: string;
   credentialUrl: string;
   fileKey: string | null;

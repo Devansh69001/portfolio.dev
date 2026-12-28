@@ -158,7 +158,7 @@ export function HeroSection({
               className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#F2F4F1]/25 bg-[#23252A]/90 px-6 py-3.5 font-display text-sm font-semibold text-[#F2F4F1] transition-colors hover:border-[#FFC928] hover:text-[#FFC928]"
             >
               <FileText className="h-4 w-4 text-[#FFC928]" />
-              NCEAMBT 2025 Research
+              Read about my research
             </MagneticButton>
           )}
         </motion.div>
@@ -179,7 +179,7 @@ export function HeroSection({
           strength={0.18}
           className="inline-flex cursor-pointer items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#A4AAB0] transition-colors hover:text-[#FFC928]"
         >
-          Modular Overview
+          Overview
           <ArrowDown className="h-3.5 w-3.5 text-[#FFC928]" />
         </MagneticButton>
       </motion.div>

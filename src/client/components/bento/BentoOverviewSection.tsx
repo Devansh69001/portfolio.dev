@@ -12,7 +12,7 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
-import { mediaUrl } from "@shared/placeholders";
+import { isPlaceholderText, mediaUrl, thumbUrl } from "@shared/placeholders";
 import type {
   AchievementItem,
   CertificateItem,
@@ -50,7 +50,9 @@ export function BentoOverviewSection({
   const flagshipProject = projects[0] ?? null;
   const researchProject =
     projects.find((p) => p.slug.includes("virtual-ceo")) ?? projects[1] ?? flagshipProject;
-  const researchThumb = researchProject ? mediaUrl(researchProject.thumbnailKey) : null;
+  const researchThumb = researchProject ? thumbUrl(researchProject.thumbnailKey) : null;
+
+  const flagshipThumb = flagshipProject ? thumbUrl(flagshipProject.thumbnailKey) : null;
 
   const githubLink = socialLinks.find((s) => s.platform === "github" && s.isVisible && s.url);
   const linkedinLink = socialLinks.find((s) => s.platform === "linkedin" && s.isVisible && s.url);
@@ -61,20 +63,20 @@ export function BentoOverviewSection({
   return (
     <section
       id="bento-overview"
-      aria-label="Modular Bento Grid Overview"
+      aria-label="Overview"
       className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20"
     >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            01 // MODULAR OVERVIEW
+            01 // OVERVIEW
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            Engineering &amp; Research Bento
+            At a Glance
           </h2>
         </div>
         <p className="max-w-md text-xs text-[#A4AAB0] sm:text-sm">
-          Evidence-backed architecture across systems, research, awards, and technical stacks.
+          Projects, research, awards and the tools behind them.
         </p>
       </div>
 
@@ -82,7 +84,7 @@ export function BentoOverviewSection({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
         {/* 1. Profile Intro Card (wide) */}
         <BentoCard
-          eyebrow="IDENTITY // PROFILE"
+          eyebrow="PROFILE"
           showCornerArrow
           onClick={() => onNavigateSection("about")}
           className="md:col-span-6 lg:col-span-5"
@@ -92,8 +94,8 @@ export function BentoOverviewSection({
               <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#F2F4F1]/20 bg-[#151619]">
                 {avatarSrc ? (
                   <img
-                    src={avatarSrc}
-                    alt={profile.fullName}
+                    src={thumbUrl(profile.profileImageKey)!}
+                    alt=""
                     className="h-full w-full object-cover"
                     style={{
                       objectPosition: `${profile.profileImageCrop.x}% ${profile.profileImageCrop.y}%`,
@@ -117,7 +119,7 @@ export function BentoOverviewSection({
 
             <div>
               <h3 className="font-display text-2xl font-semibold leading-snug tracking-tight text-[#F2F4F1]">
-                Engineering data-driven systems with practical clarity.
+                I build software around data, and test it.
               </h3>
               <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#A4AAB0]">
                 {profile.shortIntro}
@@ -128,7 +130,7 @@ export function BentoOverviewSection({
 
         {/* 2. Flagship Case Study Card — ICU Dashboard */}
         <BentoCard
-          eyebrow={flagshipProject ? "CASE STUDY // 01" : "FEATURED SYSTEM"}
+          eyebrow="FEATURED PROJECT"
           accent="gold"
           showCornerArrow
           delay={0.05}
@@ -136,29 +138,20 @@ export function BentoOverviewSection({
           className="md:col-span-6 lg:col-span-4"
         >
           <div className="flex h-full flex-col justify-between gap-4">
-            <div className="rounded-xl border border-[#F2F4F1]/12 bg-[#151619] p-3.5 transition-transform duration-300 group-hover:scale-[1.015]">
-              <div className="mb-2 flex items-center justify-between font-mono-tech text-[10px] text-[#FFC928]">
-                <span>1ST PLACE • IGNITE AI 2026</span>
-                <span className="text-[#A4AAB0]">6 MODULES</span>
-              </div>
-              <div className="grid grid-cols-3 gap-1.5 font-mono-tech text-[10px]">
-                {["Staff", "Patients", "Doctor", "Nurse", "Equip.", "Reports"].map((mod) => (
-                  <div
-                    key={mod}
-                    className="rounded border border-[#F2F4F1]/10 bg-[#23252A] px-2 py-1 text-center text-[#F2F4F1]"
-                  >
-                    {mod}
-                  </div>
-                ))}
-              </div>
-            </div>
+            {flagshipThumb && (
+              <img
+                src={flagshipThumb}
+                alt=""
+                className="aspect-[16/9] w-full rounded-xl border border-[#F2F4F1]/12 object-cover object-top transition-transform duration-300 group-hover:scale-[1.015]"
+              />
+            )}
 
             <div>
               <h3 className="font-display text-lg font-semibold text-[#F2F4F1]">
-                {flagshipProject?.title ?? "ICU Emergency Response Dashboard"}
+                {flagshipProject?.title}
               </h3>
               <p className="mt-1 font-mono-tech text-[11px] text-[#A4AAB0]">
-                {(flagshipProject?.technologies ?? ["Django", "DRF", "MySQL", "JWT"])
+                {(flagshipProject?.technologies ?? [])
                   .slice(0, 4)
                   .join(" · ")}
               </p>
@@ -168,7 +161,7 @@ export function BentoOverviewSection({
 
         {/* 3. Monochrome Social & Quick Archive Matrix (3x2 Tiles) */}
         <BentoCard
-          eyebrow="CONNECT // CHANNELS"
+          eyebrow="CONNECT"
           delay={0.1}
           className="md:col-span-3 lg:col-span-3"
         >
@@ -179,7 +172,7 @@ export function BentoOverviewSection({
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub profile"
-                title="GitHub (@Devansh69001)"
+                title="GitHub"
                 className="flex aspect-square items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] text-[#F2F4F1] transition-all hover:border-[#FFC928] hover:bg-[#FFC928] hover:text-[#1C1D20]"
               >
                 <Github className="h-5 w-5" />
@@ -197,10 +190,10 @@ export function BentoOverviewSection({
                 <Linkedin className="h-5 w-5" />
               </a>
             )}
-            {profile.email && (
+            {!isPlaceholderText(profile.email) && (
               <a
                 href={`mailto:${profile.email}`}
-                aria-label="Email Devansh Gupta"
+                aria-label="Email"
                 title={profile.email}
                 className="flex aspect-square items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] text-[#F2F4F1] transition-all hover:border-[#FFC928] hover:bg-[#FFC928] hover:text-[#1C1D20]"
               >
@@ -214,12 +207,12 @@ export function BentoOverviewSection({
               className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] font-mono-tech text-[10px] text-[#A4AAB0] transition-all hover:border-[#FFC928] hover:text-[#FFC928]"
             >
               <FileText className="mb-1 h-4 w-4 text-[#FFC928]" />
-              P042
+              Paper
             </button>
             <button
               type="button"
               onClick={() => onNavigateSection("certificates")}
-              title="Certificates Archive"
+              title="Certificates"
               className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] font-mono-tech text-[10px] text-[#A4AAB0] transition-all hover:border-[#FFC928] hover:text-[#FFC928]"
             >
               <span className="font-display text-sm font-bold text-[#F2F4F1]">
@@ -230,17 +223,17 @@ export function BentoOverviewSection({
             <button
               type="button"
               onClick={() => onNavigateSection("projects")}
-              title="All Projects"
+              title="Projects"
               className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] font-mono-tech text-[10px] text-[#A4AAB0] transition-all hover:border-[#FFC928] hover:text-[#FFC928]"
             >
               <span className="font-display text-sm font-bold text-[#F2F4F1]">
                 {projects.length}
               </span>
-              Proj.
+              Projects
             </button>
           </div>
           <p className="mt-4 font-mono-tech text-[11px] text-[#A4AAB0]">
-            Verified repositories, academic credentials &amp; direct contact links.
+            Code, profile, email, research, certificates and projects.
           </p>
         </BentoCard>
 
@@ -248,14 +241,14 @@ export function BentoOverviewSection({
         <BentoCard
           delay={0.12}
           onClick={() => onNavigateSection("about")}
-          ariaLabel="Open About profile and certificates section"
+          ariaLabel="Go to About"
           className="min-h-[280px] p-0 md:col-span-3 lg:col-span-3 lg:row-span-2"
         >
           <div className="relative h-full min-h-[280px] w-full overflow-hidden rounded-2xl">
             {avatarSrc ? (
               <img
                 src={avatarSrc}
-                alt={`${profile.fullName} portrait`}
+                alt={`Portrait of ${profile.fullName}`}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 style={{
                   objectPosition: `${profile.profileImageCrop.x}% ${profile.profileImageCrop.y}%`,
@@ -263,12 +256,12 @@ export function BentoOverviewSection({
               />
             ) : (
               <div className="tech-dot-matrix flex h-full w-full flex-col items-center justify-center bg-[#23252A] p-6 text-center">
-                <span className="font-mono-tech text-xs text-[#A4AAB0]">[PROFILE IMAGE]</span>
+                <span className="font-mono-tech text-xs text-[#A4AAB0]">Photo coming soon</span>
               </div>
             )}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C1D20] via-[#1C1D20]/80 to-transparent p-5">
               <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FFC928]">
-                PROFILE + {certificates.length} CERTS
+                ABOUT ME
               </span>
               <p className="mt-0.5 font-display text-lg font-semibold text-[#F2F4F1]">
                 {profile.fullName}
@@ -280,7 +273,7 @@ export function BentoOverviewSection({
 
         {/* 5. Tech Arsenal Card (3x2 Tiles) */}
         <BentoCard
-          eyebrow="TECH ARSENAL"
+          eyebrow="SKILLS"
           showCornerArrow
           delay={0.14}
           onClick={() => onNavigateSection("skills")}
@@ -297,8 +290,8 @@ export function BentoOverviewSection({
                   className="flex flex-col items-center justify-center rounded-xl border border-[#F2F4F1]/12 bg-[#151619] px-2 py-3 text-center transition-colors group-hover:border-[#FFC928]/40"
                 >
                   <Icon className="h-4 w-4 text-[#FFC928]" />
-                  <span className="mt-1.5 line-clamp-1 font-mono-tech text-[10px] text-[#A4AAB0]">
-                    {sk.name.split(" ")[0]}
+                  <span className="mt-1.5 line-clamp-2 font-mono-tech text-[10px] text-[#A4AAB0]">
+                    {sk.name.split(/[,:&]/)[0]}
                   </span>
                 </div>
               );
@@ -308,7 +301,7 @@ export function BentoOverviewSection({
 
         {/* 6. Featured Research Showcase Card (Wide visual card) */}
         <BentoCard
-          eyebrow="RESEARCH // NCEAMBT 2025"
+          eyebrow="RESEARCH"
           showCornerArrow
           delay={0.16}
           onClick={() => onNavigateSection("research")}
@@ -317,26 +310,26 @@ export function BentoOverviewSection({
           <div className="grid h-full grid-cols-1 items-center gap-5 sm:grid-cols-[1.1fr_0.9fr]">
             <div>
               <span className="inline-block rounded-md border border-[#FFC928]/45 bg-[#FFC928]/15 px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-wider text-[#FFC928]">
-                PAPER ID: P042 • AICTE SPONSORED
+                NCEAMBT 2025, PRESENTED
               </span>
               <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-[#F2F4F1]">
                 Artificial Intelligence as a Virtual CEO
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#A4AAB0]">
-                Three-layer conceptual executive decision architecture &amp; Python simulation
-                prototype presented at NCEAMBT 2025, Tumakuru.
+                A framework and Python prototype for AI-assisted company decisions, presented at a
+                national conference in Tumakuru.
               </p>
             </div>
             <div className="aspect-[16/10] overflow-hidden rounded-xl border border-[#F2F4F1]/15 bg-[#151619]">
               {researchThumb ? (
                 <img
                   src={researchThumb}
-                  alt="Virtual CEO Python prototype output"
+                  alt="Python code of the Virtual CEO prototype"
                   className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center font-mono-tech text-xs text-[#A4AAB0]">
-                  3-LAYER PROTOTYPE
+                  Virtual CEO
                 </div>
               )}
             </div>
@@ -345,7 +338,7 @@ export function BentoOverviewSection({
 
         {/* 7. Awards & Recognition Card */}
         <BentoCard
-          eyebrow="RECOGNITION"
+          eyebrow="AWARDS"
           accent="gold"
           showCornerArrow
           delay={0.18}
@@ -355,7 +348,7 @@ export function BentoOverviewSection({
           <div className="flex items-center gap-2 text-[#FFC928]">
             <Award className="h-5 w-5" />
             <span className="font-mono-tech text-xs font-medium uppercase tracking-wider">
-              Verified Honors
+              First-place awards
             </span>
           </div>
           <ul className="mt-4 space-y-2.5">
@@ -372,7 +365,7 @@ export function BentoOverviewSection({
 
         {/* 8. Education & Timeline Card */}
         <BentoCard
-          eyebrow="ACADEMIC // TIMELINE"
+          eyebrow="EDUCATION"
           showCornerArrow
           delay={0.2}
           onClick={() => onNavigateSection("journey")}
@@ -395,7 +388,7 @@ export function BentoOverviewSection({
 
         {/* 9. Currently Learning Card (Wide with radiating circuit visual) */}
         <BentoCard
-          eyebrow="ACTIVE FOCUS"
+          eyebrow="CURRENT FOCUS"
           delay={0.22}
           onClick={() => onNavigateSection("skills")}
           className="md:col-span-6 lg:col-span-6"
@@ -403,11 +396,11 @@ export function BentoOverviewSection({
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
             <div className="max-w-sm">
               <h3 className="font-display text-2xl font-semibold text-[#F2F4F1]">
-                Currently, exploring Data Engineering &amp; RAG Systems.
+                Data engineering and document search with citations.
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-[#A4AAB0]">
-                Deepening applied foundations in pipeline engineering, document retrieval, and
-                reproducible ML workflows via active coursework and initialized GitHub tracks.
+                Recent work: DataForge, a tested e-commerce data pipeline, and EvidenceRAG, which
+                shows the source for every answer.
               </p>
             </div>
 
@@ -426,7 +419,7 @@ export function BentoOverviewSection({
 
         {/* 10. Contact CTA Card (Wide — Crisp Cloud Contrast Accent!) */}
         <BentoCard
-          eyebrow="SAY HELLO // COLLABORATE"
+          eyebrow="CONTACT"
           showCornerArrow
           delay={0.24}
           onClick={() => onNavigateSection("contact")}
@@ -435,15 +428,14 @@ export function BentoOverviewSection({
           <div className="flex h-full flex-col justify-between">
             <div>
               <h3 className="font-display text-2xl font-semibold text-[#F2F4F1]">
-                Let&apos;s build something meaningful.
+                Have a role or a project in mind?
               </h3>
               <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#A4AAB0]">
-                Open to AI/ML, Data Engineering, Analytics, and Python developer discussions or
-                applied engineering collaborations.
+                I am open to entry-level work in AI/ML, data engineering, analytics and Python.
               </p>
             </div>
             <p className="mt-5 font-mono-tech text-xs text-[#FFC928]">
-              {profile.email || "[EMAIL ADDRESS]"}
+              Call, email or send a message
             </p>
           </div>
         </BentoCard>

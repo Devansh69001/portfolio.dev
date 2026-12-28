@@ -18,6 +18,7 @@ export const DEFAULT_PLACEHOLDER_PORTFOLIO: PublicPortfolioPayload = {
     location: "[LOCATION]",
     availabilityStatus: "[AVAILABILITY STATUS]",
     email: "[EMAIL ADDRESS]",
+    phone: "",
     profileImageKey: null,
     profileImageCrop: { x: 50, y: 50, zoom: 1 },
     resumeFileKey: null,
@@ -146,6 +147,7 @@ export const DEFAULT_PLACEHOLDER_PORTFOLIO: PublicPortfolioPayload = {
       name: "[CERTIFICATE NAME]",
       issuingOrg: "[ISSUING ORGANISATION]",
       issueDate: "[ISSUE DATE]",
+      category: "",
       description: "[CERTIFICATE DESCRIPTION]",
       credentialUrl: "",
       fileKey: null,
@@ -202,7 +204,26 @@ export function isPlaceholderText(value: string | null | undefined): boolean {
   return trimmed.length === 0 || (trimmed.startsWith("[") && trimmed.endsWith("]"));
 }
 
+/**
+ * Files committed under `public/portfolio/` and served by Workers Static Assets.
+ * They ship with every clone and deployment, unlike R2 uploads, which exist only
+ * in the bucket they were uploaded to.
+ */
+const STATIC_ASSET_PREFIX = "/portfolio/";
+
+export function isStaticAssetKey(key: string | null | undefined): key is string {
+  return Boolean(key?.startsWith(STATIC_ASSET_PREFIX)) && !key!.includes("..");
+}
+
+/** Resolves a stored media key: committed static assets as is, anything else from R2. */
 export function mediaUrl(key: string | null | undefined): string | null {
   if (!key) return null;
+  if (isStaticAssetKey(key)) return key;
   return `/media/${encodeURIComponent(key)}`;
+}
+
+/** Small preview for grids. Static assets ship a `-thumb` copy; R2 uploads have only the original. */
+export function thumbUrl(key: string | null | undefined): string | null {
+  if (isStaticAssetKey(key)) return key.replace(/\.webp$/, "-thumb.webp");
+  return mediaUrl(key);
 }

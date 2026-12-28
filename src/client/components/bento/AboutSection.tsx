@@ -5,12 +5,10 @@ import {
   ChevronUp,
   Download,
   ExternalLink,
-  FileCheck2,
   Github,
   GraduationCap,
   Linkedin,
   MapPin,
-  SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import { useState } from "react";
@@ -33,14 +31,12 @@ export function AboutSection({
   certificates,
   onInspectCertificate,
   onNavigateSection,
-  onOpenAdminProfile,
 }: {
   profile: ProfileData;
   socialLinks: SocialLinkItem[];
   certificates: CertificateItem[];
   onInspectCertificate: (cert: CertificateItem) => void;
   onNavigateSection: (id: string) => void;
-  onOpenAdminProfile: () => void;
 }) {
   const reduced = useReducedMotion();
   const [showAllCerts, setShowAllCerts] = useState(false);
@@ -58,27 +54,18 @@ export function AboutSection({
   return (
     <section
       id="about"
-      aria-label="About Profile and Certificates"
+      aria-label="About"
       className="mx-auto max-w-7xl border-t border-[#F2F4F1]/12 px-4 py-16 sm:px-8 sm:py-24"
     >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            02 // PROFILE &amp; CREDENTIALS
+            02 // ABOUT
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            About, Photo &amp; Profile Certificates
+            About Me
           </h2>
         </div>
-
-        <MagneticButton
-          onClick={onOpenAdminProfile}
-          strength={0.22}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#FFC928]/45 bg-[#23252A] px-4 py-2 font-mono-tech text-xs font-medium text-[#FFC928] transition-colors hover:bg-[#FFC928] hover:text-[#1C1D20]"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          Edit Profile, Photo &amp; Docs
-        </MagneticButton>
       </div>
 
       {/* Split Layout: Left Portrait & Academic Metadata | Right Narrative & Profile Certificates */}
@@ -96,7 +83,7 @@ export function AboutSection({
               {profileImg ? (
                 <img
                   src={profileImg}
-                  alt={profile.fullName}
+                  alt={`Portrait of ${profile.fullName}`}
                   loading="lazy"
                   className="h-full w-full object-cover"
                   style={{
@@ -106,7 +93,7 @@ export function AboutSection({
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-[#23252A] font-mono-tech text-xs text-[#A4AAB0]">
-                  [PROFILE PHOTOGRAPH]
+                  Photo coming soon
                 </div>
               )}
             </div>
@@ -140,7 +127,7 @@ export function AboutSection({
                   Don Bosco Institute of Technology (DBIT), Bengaluru • VTU
                 </p>
                 <p className="mt-1.5 font-mono-tech text-[11px] text-[#A4AAB0]">
-                  CGPA: 8.5 / 10 (self-reported on public profile)
+                  CGPA 8.5 / 10 (self-reported)
                 </p>
               </div>
             </div>
@@ -170,7 +157,7 @@ export function AboutSection({
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#FFC928]" />
                 <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F2F4F1]">
-                  Current Areas of Learning &amp; Exploration
+                  What I am working on
                 </h3>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -191,21 +178,20 @@ export function AboutSection({
                 <div className="flex items-center gap-2">
                   <Award className="h-4 w-4 text-[#FFC928]" />
                   <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F2F4F1]">
-                    Verified Certificates on Profile ({certificates.length})
+                    Certificates ({certificates.length})
                   </h3>
                 </div>
                 <MagneticButton
                   onClick={() => onNavigateSection("certificates")}
                   strength={0.18}
-                  className="cursor-pointer font-mono-tech text-[11px] text-[#FFC928] hover:underline"
+                  className="min-h-7 cursor-pointer font-mono-tech text-[11px] text-[#FFC928] hover:underline"
                 >
-                  Open Full Archive →
+                  See all with images →
                 </MagneticButton>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {(showAllCerts ? certificates : certificates.slice(0, 6)).map((cert) => {
-                  const hasPdf = cert.fileMime === "application/pdf";
                   return (
                     <MagneticButton
                       key={cert.id}
@@ -221,14 +207,8 @@ export function AboutSection({
                           {cert.issuingOrg}
                         </p>
                       </div>
-                      <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 font-mono-tech text-[9px] uppercase ${
-                          hasPdf
-                            ? "bg-[#FFC928] font-bold text-[#1C1D20]"
-                            : "border border-[#F2F4F1]/15 text-[#A4AAB0]"
-                        }`}
-                      >
-                        {hasPdf ? "PDF" : cert.issueDate || "VERIFIED"}
+                      <span className="shrink-0 font-mono-tech text-[10px] text-[#A4AAB0]">
+                        {cert.issueDate}
                       </span>
                     </MagneticButton>
                   );
@@ -244,19 +224,15 @@ export function AboutSection({
                     {showAllCerts ? (
                       <>
                         <ChevronUp className="h-3.5 w-3.5" />
-                        Show Top 6 on Profile
+                        Show fewer
                       </>
                     ) : (
                       <>
                         <ChevronDown className="h-3.5 w-3.5" />
-                        Show All {certificates.length} Certificates on Profile
+                        List all {certificates.length}
                       </>
                     )}
                   </button>
-                  <span className="flex items-center gap-1.5 font-mono-tech text-[10px] text-[#A4AAB0]">
-                    <FileCheck2 className="h-3.5 w-3.5 text-[#FFC928]" />
-                    Object Wipe preview enabled
-                  </span>
                 </div>
               )}
             </div>
@@ -264,7 +240,7 @@ export function AboutSection({
             {/* Target Roles (explicitly framed as career direction, never prior jobs) */}
             <div className="border-t border-[#F2F4F1]/12 pt-5">
               <p className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#A4AAB0]">
-                Career Direction (Target Entry-Level Roles — Not Past Titles)
+                Roles I am looking for
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {TARGET_ROLES.map((role) => (
@@ -281,7 +257,7 @@ export function AboutSection({
 
           {/* Resume & Verified Profile Links */}
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#F2F4F1]/12 pt-6">
-            {resumeHref ? (
+            {resumeHref && (
               <MagneticButton
                 href={resumeHref}
                 download
@@ -289,15 +265,7 @@ export function AboutSection({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#FFC928] px-5 py-2.5 font-display text-xs font-bold text-[#1C1D20] transition-colors hover:bg-[#F2F4F1]"
               >
                 <Download className="h-4 w-4" />
-                Download One-Page Resume ({profile.resumeFileName || "PDF"})
-              </MagneticButton>
-            ) : (
-              <MagneticButton
-                onClick={onOpenAdminProfile}
-                strength={0.18}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#FFC928]/50 bg-[#151619] px-4 py-2.5 font-mono-tech text-xs text-[#FFC928] hover:border-[#FFC928]"
-              >
-                Upload Resume PDF in Admin CMS
+                Download resume
               </MagneticButton>
             )}
 

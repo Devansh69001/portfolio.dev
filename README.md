@@ -1,4 +1,4 @@
-# Devansh Gupta — Modular Engineering Portfolio & Owner Studio CMS
+# Devansh Gupta — Portfolio & Owner CMS
 
 A full-stack **Modular Bento Grid** engineering portfolio and integrated **Owner Studio CMS** built on **Cloudflare Workers**, **Workers Static Assets**, **Cloudflare D1**, and **Cloudflare R2** using `cloudflare.config.ts` and the `cf` CLI.
 
@@ -8,18 +8,31 @@ A full-stack **Modular Bento Grid** engineering portfolio and integrated **Owner
 - **Motion & Canvases**:
   - **Hero**: Interactive 2D Curl Noise `<canvas>` flow field + full-viewport rotating 3D wireframe orbital structure (`@react-three/fiber` / `three`) with reduced-motion SVG fallback and staggered headline reveals.
   - **Bento & Case Studies**: Asymmetric modular Bento overview, filterable discipline projects (`ProjectsSection`), and `/projects/:slug` detail views transitioned via **Project & Certificate Object Wipe curtains**.
-  - **Scrolling & Controls**: Lenis smooth scrolling, top scroll-progress hairline, vertical animated Journey timeline, magnetic spring buttons (`MagneticButton`), grouped evidence-mapped Skills (no arbitrary percentages), separated Achievements & Research (`NCEAMBT 2025 Paper P042`), and Profile-integrated Certificate archive with PDF lightbox.
-- **Backend & Storage**: Hono Worker (`src/worker/index.ts`) using `@cloudflare/vite-plugin`, Zod validation (`@hono/zod-validator`), PBKDF2-SHA256 Web Crypto authentication, HttpOnly D1 sessions, magic-byte validated R2 uploads (`/media/*`), and D1 migrations (`migrations/0001`–`0005`).
+  - **Scrolling & Controls**: Lenis smooth scrolling, top scroll-progress hairline, vertical animated Journey timeline, magnetic spring buttons (`MagneticButton`), grouped evidence-mapped Skills (no arbitrary percentages), separated Achievements & Research (`NCEAMBT 2025 Paper P042`), and a filterable certificate gallery with full-size preview, zoom and download.
+- **Backend & Storage**: Hono Worker (`src/worker/index.ts`) using `@cloudflare/vite-plugin`, Zod validation (`@hono/zod-validator`), PBKDF2-SHA256 Web Crypto authentication, HttpOnly D1 sessions, magic-byte validated R2 uploads (`/media/*`), and D1 migrations (`migrations/0001`–`0006`).
 
 ## Owner Studio CMS (`/admin`)
 
-Accessible from the Navbar (`Admin CMS`), Profile (`Edit Profile, Photo & Docs`), or Footer (`Owner Studio CMS`):
+Open `/admin`, or use the small `Site login` link in the footer:
 - Edit personal profile details, focal-cropped portrait photography (`4:5`), and Resume PDF (`/admin/profile`).
 - Manage Projects, screenshots, technologies, and auto-generated project slots (`/admin/projects`).
 - Manage Certificates/PDFs, verification links, and auto-generated certificate slots (`/admin/certificates`).
 - Manage domain Skills, Experience, Achievements, Visitor Inquiries, and Settings (`/admin/skills`, `/admin/experience`, `/admin/messages`, `/admin/settings`).
 
+## Images: committed files and uploads
+
+There are two sources, and `mediaUrl()` in `src/shared/placeholders.ts` handles both:
+
+- **Committed files** in `public/portfolio/{certificates,projects,events,profile}`. The database stores their path, such as `/portfolio/certificates/name.webp`. They ship with every clone and deploy.
+- **CMS uploads** in R2, served from `/media/<key>`. These exist only in the environment where they were uploaded. Local uploads live in `.cloudflare/state`, which Git ignores.
+
+Each committed image needs a small copy named `name-thumb.webp` beside it. Remove personal identifiers and photo metadata before committing. `npm test` fails if the database refers to a file that is missing.
+
+Originals belong in `_portfolio_reference/`, which Git ignores.
+
 ## Local Setup
+
+Requires Node.js 22.19 or newer. Older versions fail in `npm test`, `npm run typecheck` and `npm run build`.
 
 1. Copy environment variables (never commit `.dev.vars`):
    ```bash
@@ -45,10 +58,13 @@ Accessible from the Navbar (`Admin CMS`), Profile (`Edit Profile, Photo & Docs`)
 - Typecheck: `npm run typecheck`
 - Workers runtime tests (`@cloudflare/vitest-plugin`): `npm test`
 - Production build: `npm run build`
+- Try the production build locally: `npx vite build --mode preview`, then `npm run preview`. The `preview` mode uses the same migrated local database as `npm run dev`
 - Dry-run Worker packaging: `npx cf deploy --dry-run`
 
 ## Deploying to Cloudflare Workers
 
-1. Sign in via `npx cf auth login` and run `npm run deploy`.
-2. Apply remote D1 migrations (`npx cf d1 migrations apply <REMOTE_D1_DATABASE_ID>`).
+Migration `0006` replaces the seeded profile, project, certificate, achievement and experience rows. If the live site was edited through the CMS, export the remote D1 database first and compare.
+
+1. Sign in via `npx cf auth login`.
+2. Apply remote D1 migrations (`npx cf d1 migrations apply <REMOTE_D1_DATABASE_ID>`) before the new code goes live, because the code reads columns that `0006` adds. Then run `npm run deploy`.
 3. Configure production setup secret (`npx wrangler secret put ADMIN_SETUP_TOKEN --name storybook-portfolio`).

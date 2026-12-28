@@ -106,6 +106,7 @@ export async function requireAdmin(
 export async function checkLoginRateLimit(
   db: D1Database,
   clientIp: string,
+  maxAttempts = RATE_LIMIT_MAX_ATTEMPTS,
 ): Promise<{ allowed: boolean; retryAfterSeconds?: number }> {
   const ipHash = await sha256Hex(clientIp || "local");
   const row = await db
@@ -121,7 +122,7 @@ export async function checkLoginRateLimit(
     return { allowed: true };
   }
 
-  if (row.attempt_count >= RATE_LIMIT_MAX_ATTEMPTS) {
+  if (row.attempt_count >= maxAttempts) {
     const retryAfterSeconds = Math.ceil((RATE_LIMIT_WINDOW_MS - elapsed) / 1000);
     return { allowed: false, retryAfterSeconds };
   }

@@ -1,14 +1,16 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Award, ChevronLeft, ChevronRight, FileText, ShieldCheck, Users } from "lucide-react";
+import { Award, ChevronLeft, ChevronRight, FileText, Users } from "lucide-react";
 import { useRef, useState } from "react";
+import { mediaUrl, thumbUrl } from "@shared/placeholders";
 import type { AchievementItem } from "@shared/types";
+import { Lightbox } from "./Lightbox.tsx";
 import { MagneticButton } from "./MagneticButton.tsx";
 
 type AchievementKind = "All" | "Awards" | "Research Presentation" | "Participation";
 
 function classifyAchievement(item: AchievementItem): Exclude<AchievementKind, "All"> {
   const txt = `${item.title} ${item.description}`.toLowerCase();
-  if (/first place|first rank|1st place|1st rank|award/.test(txt)) {
+  if (/first place|first rank|1st place|1st rank|winner|award/.test(txt)) {
     return "Awards";
   }
   if (/paper|nceambt/.test(txt)) {
@@ -20,20 +22,20 @@ function classifyAchievement(item: AchievementItem): Exclude<AchievementKind, "A
 function badgeMeta(kind: Exclude<AchievementKind, "All">) {
   if (kind === "Awards") {
     return {
-      label: "CONFIRMED AWARD",
+      label: "Award",
       className: "border-[#FFC928]/60 bg-[#FFC928]/15 text-[#FFC928]",
       Icon: Award,
     };
   }
   if (kind === "Research Presentation") {
     return {
-      label: "RESEARCH PRESENTATION",
+      label: "Research",
       className: "border-[#F2F4F1]/30 bg-[#F2F4F1]/10 text-[#F2F4F1]",
       Icon: FileText,
     };
   }
   return {
-    label: "EVENT PARTICIPATION",
+    label: "Participation",
     className: "border-[#F2F4F1]/15 bg-[#151619] text-[#A4AAB0]",
     Icon: Users,
   };
@@ -43,6 +45,13 @@ export function AchievementsSection({ achievements }: { achievements: Achievemen
   const reduced = useReducedMotion();
   const railRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<AchievementKind>("All");
+
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const photos = achievements.flatMap((a) => {
+    const src = mediaUrl(a.supportingImageKey);
+    return src ? [{ id: a.id, src, alt: a.title, caption: a.title }] : [];
+  });
 
   const items = achievements.map((a) => ({
     item: a,
@@ -58,20 +67,19 @@ export function AchievementsSection({ achievements }: { achievements: Achievemen
   return (
     <section
       id="achievements"
-      aria-label="Achievements and Technical Events"
+      aria-label="Awards and achievements"
       className="mx-auto max-w-7xl border-t border-[#F2F4F1]/12 px-4 py-16 sm:px-8 sm:py-24"
     >
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <span className="font-mono-tech text-[11px] uppercase tracking-[0.16em] text-[#FFC928]">
-            05 // HONORS &amp; EVENTS
+            05 // ACHIEVEMENTS
           </span>
           <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#F2F4F1] sm:text-4xl">
-            Achievements &amp; Technical Events
+            Awards &amp; Achievements
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-[#A4AAB0]">
-            Confirmed first-place awards, conference paper presentations, and event participation
-            kept strictly separated by verification tier.
+            Awards, research presentations and participation, each with its certificate or photo.
           </p>
         </div>
 
@@ -143,6 +151,21 @@ export function AchievementsSection({ achievements }: { achievements: Achievemen
                 }`}
               >
                 <div>
+                  {thumbUrl(item.supportingImageKey) && (
+                    <button
+                      type="button"
+                      aria-label={`View image: ${item.title}`}
+                      onClick={() => setOpenIndex(photos.findIndex((p) => p.id === item.id))}
+                      className="mb-4 flex h-44 w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-[#F2F4F1]/12 bg-[#151619] transition-colors hover:border-[#FFC928]"
+                    >
+                      <img
+                        src={thumbUrl(item.supportingImageKey)!}
+                        alt=""
+                        loading="lazy"
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </button>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono-tech text-[10px] uppercase tracking-wider ${meta.className}`}
@@ -162,22 +185,20 @@ export function AchievementsSection({ achievements }: { achievements: Achievemen
                     {item.description}
                   </p>
                 </div>
-
-                <div className="mt-5 flex items-center gap-2 border-t border-[#F2F4F1]/12 pt-3 font-mono-tech text-[10px] text-[#A4AAB0]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#FFC928]" />
-                  <span>Supported by archival record / certificate</span>
-                </div>
               </motion.article>
             );
           })}
         </div>
       </div>
 
-      <p className="mt-5 text-xs text-[#A4AAB0]">
-        Note: Event appearances and earlier self-reported mentions without primary award documents
-        (e.g., pending event certificates or attendance photos) are intentionally omitted from the
-        confirmed awards tier.
-      </p>
+      {openIndex !== null && photos[openIndex] && (
+        <Lightbox
+          images={photos}
+          index={openIndex}
+          onChange={setOpenIndex}
+          onClose={() => setOpenIndex(null)}
+        />
+      )}
     </section>
   );
 }

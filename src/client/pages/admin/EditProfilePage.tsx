@@ -142,6 +142,7 @@ export function EditProfilePage() {
           location: profile.location,
           availabilityStatus: profile.availabilityStatus,
           email: profile.email,
+          phone: profile.phone,
           profileImageKey: profile.profileImageKey,
           profileImageCrop: profile.profileImageCrop,
           resumeFileKey: profile.resumeFileKey,
@@ -409,6 +410,16 @@ export function EditProfilePage() {
             type="text"
             value={profile.email}
             onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+            className="mt-1 w-full rounded-xl border border-[#1C1D20] bg-[#E6E9E4]/50 px-3.5 py-2 text-sm"
+          />
+        </label>
+
+        <label className="block text-sm font-medium">
+          Phone Number (public)
+          <input
+            type="tel"
+            value={profile.phone}
+            onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#1C1D20] bg-[#E6E9E4]/50 px-3.5 py-2 text-sm"
           />
         </label>

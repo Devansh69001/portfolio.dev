@@ -5,12 +5,14 @@ import type { CertificateItem } from "@shared/types";
 import { ConfirmDialog, useToast } from "../../components/admin/AdminUi.tsx";
 import { SlotGeneratorBar } from "../../components/admin/SlotGeneratorBar.tsx";
 import { adminService } from "../../lib/appLayer.ts";
+import { CERTIFICATE_CATEGORIES } from "../../lib/projectMetadata.ts";
 
 interface CertDraft {
   id?: string;
   name: string;
   issuingOrg: string;
   issueDate: string;
+  category: string;
   description: string;
   credentialUrl: string;
   fileKey: string | null;
@@ -70,6 +72,7 @@ export function CertificatesManagerPage() {
         name: editing.name,
         issuingOrg: editing.issuingOrg,
         issueDate: editing.issueDate,
+        category: editing.category,
         description: editing.description,
         credentialUrl: editing.credentialUrl,
         fileKey: editing.fileKey,
@@ -92,6 +95,7 @@ export function CertificatesManagerPage() {
       name: cert.name,
       issuingOrg: cert.issuingOrg,
       issueDate: cert.issueDate,
+      category: cert.category,
       description: cert.description,
       credentialUrl: cert.credentialUrl,
       fileKey: cert.fileKey,
@@ -146,6 +150,7 @@ export function CertificatesManagerPage() {
               name: "",
               issuingOrg: "",
               issueDate: "",
+              category: "",
               description: "",
               credentialUrl: "",
               fileKey: null,
@@ -264,6 +269,7 @@ export function CertificatesManagerPage() {
                       name: c.name,
                       issuingOrg: c.issuingOrg,
                       issueDate: c.issueDate,
+                      category: c.category,
                       description: c.description,
                       credentialUrl: c.credentialUrl,
                       fileKey: c.fileKey,
@@ -347,6 +353,22 @@ export function CertificatesManagerPage() {
                   />
                 </label>
               </div>
+
+              <label className="block text-sm font-medium">
+                Category
+                <select
+                  value={editing.category}
+                  onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-[#1C1D20] bg-[#E6E9E4]/50 px-3 py-2 text-sm"
+                >
+                  <option value="">Choose from the title</option>
+                  {CERTIFICATE_CATEGORIES.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
               <label className="block text-sm font-medium">
                 Description

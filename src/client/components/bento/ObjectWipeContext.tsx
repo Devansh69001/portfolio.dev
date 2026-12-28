@@ -130,7 +130,7 @@ export function ObjectWipeProvider({ children }: { children: ReactNode }) {
                   </div>
                   <div className="min-w-0">
                     <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FFC928]">
-                      PROJECT OBJECT // {wipe.target.code}
+                      Project {wipe.target.code}
                     </span>
                     <p className="mt-1 truncate font-display text-lg font-bold text-[#F2F4F1]">
                       {wipe.target.title}
@@ -157,7 +157,7 @@ export function ObjectWipeProvider({ children }: { children: ReactNode }) {
                   </div>
                   <div className="min-w-0">
                     <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FFC928]">
-                      CERTIFICATE OBJECT // {wipe.target.date || "VERIFIED"}
+                      Certificate {wipe.target.date}
                     </span>
                     <p className="mt-1 truncate font-display text-lg font-bold text-[#F2F4F1]">
                       {wipe.target.title}
@@ -174,7 +174,7 @@ export function ObjectWipeProvider({ children }: { children: ReactNode }) {
                   </div>
                   <div className="min-w-0">
                     <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FFC928]">
-                      WORKSPACE TRANSITION
+                      Opening
                     </span>
                     <p className="mt-1 truncate font-display text-lg font-bold text-[#F2F4F1]">
                       {wipe.target.title}

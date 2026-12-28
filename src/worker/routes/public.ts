@@ -1,13 +1,20 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { contactSubmitSchema } from "@shared/schemas";
-import { getAdminFromRequest } from "../lib/auth.ts";
+import {
+  checkLoginRateLimit,
+  getAdminFromRequest,
+  recordFailedLoginAttempt,
+} from "../lib/auth.ts";
 import {
   fetchProjectsWithImages,
   fetchPublicPortfolio,
   logActivity,
   type WorkerBindings,
 } from "../lib/db.ts";
+
+/** Messages one address may send per 15-minute window. */
+const CONTACT_MAX_PER_WINDOW = 5;
 
 export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
   .get("/api/health", async (c) => {
@@ -53,6 +60,15 @@ export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
     if (input.websiteTrap && input.websiteTrap.length > 0) {
       return c.json({ ok: true, id: "ignored" }, 201);
     }
+
+    // Shares the login limiter's table; the prefix keeps the two counters apart.
+    const limiterKey = `contact:${c.req.header("cf-connecting-ip") ?? "local"}`;
+    const rate = await checkLoginRateLimit(c.env.DB, limiterKey, CONTACT_MAX_PER_WINDOW);
+    if (!rate.allowed) {
+      c.header("Retry-After", String(rate.retryAfterSeconds ?? 60));
+      return c.json({ error: "Too many messages from this address. Please try again later." }, 429);
+    }
+    await recordFailedLoginAttempt(c.env.DB, limiterKey);
 
     const id = crypto.randomUUID();
     await c.env.DB.prepare(
@@ -126,7 +142,8 @@ export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
     headers.set("etag", object.httpEtag);
     headers.set("X-Content-Type-Options", "nosniff");
     if (assetRow?.mime_type === "application/pdf") {
-      headers.set("Content-Security-Policy", "sandbox");
+      // "sandbox" here stops the browser's built-in PDF viewer, so previews stayed blank.
+      headers.set("Content-Security-Policy", "frame-ancestors 'self'");
     }
     headers.set(
       "Cache-Control",
