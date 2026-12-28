@@ -30,7 +30,7 @@ This repository is public, so points that involve private or unproven informatio
 | Loading and failure states | Incomplete: visitors saw text such as `[NAME]` |
 | Dialog keyboard use | Partial: focus could leave the dialog |
 | Security headers on pages | Missing |
-| Existing Cloudflare deployment | Could not be verified: no account access |
+| Existing deployment | None. The connected Vercel project fails to build, and the Cloudflare account was new and empty |
 
 ## C. Problems and root causes
 
@@ -144,6 +144,7 @@ The supplied portrait is used in the profile. Five event photos cover SolveExpo,
 | Path | Reason |
 |---|---|
 | `public/portfolio/` | 55 images, each with a thumbnail |
+| `vercel.json` | Stops failing Vercel builds |
 | `public/_headers`, `robots.txt`, `favicon.svg` | Security headers, crawler rules, icon |
 | `migrations/0006_portfolio_assets_and_projects.sql` | Content and two new columns |
 | `Lightbox.tsx`, `EventsGallerySection.tsx`, `useModalDialog.ts`, `eventsGallery.ts` | Image viewer, events section, shared dialog behaviour |
@@ -220,15 +221,19 @@ Checked at 1366, 768, 375 and 320 pixels wide. No horizontal overflow at any wid
 
 ## T. Git
 
-Work is on `fix/complete-portfolio-and-assets`, in two commits on top of `65e3bbf`. `main` is unchanged. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
+Work is on `fix/complete-portfolio-and-assets`, on top of `65e3bbf`. `main` is unchanged. `_portfolio_reference` is ignored and not staged. Both original archives have the same SHA-256 as before the work.
 
 ## U. Deployment
 
-The project is built for **Cloudflare Workers**. It has no Vercel configuration and will not run on Vercel without replacing the Worker, D1 and R2. GitHub shows no deployment records and no website address for the repository. Whether a Cloudflare deployment exists could not be checked without account access.
+The project is built for **Cloudflare Workers**. It will not run on Vercel without replacing the Worker, D1 and R2.
+
+A Vercel project was connected to the repository and failed on every push with `STATIC_BUILD_NO_OUT_DIR`: it looks for a `dist` folder, and this project builds to `.cloudflare/output`. `vercel.json` now turns off those automatic builds. Delete that file to turn them on again.
+
+The live D1 database `portfolio-db` has been created and holds the content. The R2 bucket and the site itself are not deployed yet.
 
 ## V. Remaining problems
 
-1. Not deployed. The Cloudflare account, database and storage need the owner.
+1. Not online yet. The owner still has to enable R2 storage, or choose to deploy without uploads.
 2. Contact messages are stored in the admin inbox only. No email is sent.
 3. Individual contribution to Trinetra is not documented in its repository, so the site says so.
 4. Some reported achievements were left out because no evidence was supplied. The list was given to the owner directly.

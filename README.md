@@ -63,6 +63,8 @@ Requires Node.js 22.19 or newer. Older versions fail in `npm test`, `npm run typ
 
 ## Deploying to Cloudflare Workers
 
+This site needs Cloudflare Workers, D1 and R2, so it does not run on Vercel. `vercel.json` turns off automatic Vercel builds.
+
 Migration `0006` replaces the seeded profile, project, certificate, achievement and experience rows. If the live site was edited through the CMS, export the remote D1 database first and compare.
 
 1. Sign in via `npx cf auth login`.
