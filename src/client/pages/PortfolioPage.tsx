@@ -131,7 +131,10 @@ export function PortfolioPage() {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -64 });
+      // Rushing a phone past dozens of screens makes it draw all of them at once, so jump instead.
+      const isFar = Math.abs(el.getBoundingClientRect().top) > window.innerHeight * 4;
+      const isTouch = window.matchMedia("(pointer: coarse)").matches;
+      lenisRef.current.scrollTo(el, { offset: -64, immediate: isFar && isTouch });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
     }

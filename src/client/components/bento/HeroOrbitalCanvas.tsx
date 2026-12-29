@@ -2,6 +2,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import { Component, type ReactNode, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useOnScreen } from "../../hooks/useOnScreen.ts";
 
 interface OrbitalProps {
   pointer: { x: number; y: number };
@@ -145,6 +146,8 @@ function OrbitalSvgFallback() {
 
 export function HeroOrbitalCanvas({ pointer }: OrbitalProps) {
   const reduced = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(wrapperRef);
 
   if (reduced) {
     return (
@@ -156,6 +159,7 @@ export function HeroOrbitalCanvas({ pointer }: OrbitalProps) {
 
   return (
     <div
+      ref={wrapperRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
@@ -167,6 +171,7 @@ export function HeroOrbitalCanvas({ pointer }: OrbitalProps) {
         }
       >
         <Canvas
+          frameloop={onScreen ? "always" : "never"}
           camera={{ position: [0, 0, 6.2], fov: 44 }}
           dpr={[1, 1.5]}
           style={{ width: "100%", height: "100%" }}

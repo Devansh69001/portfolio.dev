@@ -121,6 +121,7 @@ export function CurlNoiseCanvas({
     }
 
     let rafId = 0;
+    let running = false;
     const start = performance.now();
 
     const tick = (now: number) => {
@@ -157,9 +158,18 @@ export function CurlNoiseCanvas({
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    // Only draw while the hero is visible.
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.at(-1)?.isIntersecting ?? true;
+      if (visible === running) return;
+      running = visible;
+      if (visible) rafId = requestAnimationFrame(tick);
+      else cancelAnimationFrame(rafId);
+    });
+    observer.observe(canvas);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", onPointerMove);

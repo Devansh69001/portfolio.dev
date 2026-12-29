@@ -223,7 +223,7 @@ export function ContactAndFooterSection({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-sm text-[#F2F4F1] placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
+                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-base text-[#F2F4F1] sm:text-sm placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
                   />
                 </div>
 
@@ -241,7 +241,7 @@ export function ContactAndFooterSection({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
-                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-sm text-[#F2F4F1] placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
+                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-base text-[#F2F4F1] sm:text-sm placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
                   />
                 </div>
 
@@ -260,7 +260,7 @@ export function ContactAndFooterSection({
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="What would you like to talk about?"
-                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-sm text-[#F2F4F1] placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
+                    className="w-full rounded-xl border border-[#F2F4F1]/15 bg-[#151619] px-4 py-3 text-base text-[#F2F4F1] sm:text-sm placeholder-[#A4AAB0]/45 focus:border-[#FFC928] focus:outline-none"
                   />
                 </div>
 
