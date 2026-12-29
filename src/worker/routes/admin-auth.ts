@@ -5,13 +5,17 @@ import {
   attachSessionCookie,
   checkLoginRateLimit,
   clearSessionCookie,
+  clientAddress,
   createAdminSession,
   getAdminFromRequest,
   recordFailedLoginAttempt,
   resetLoginAttempts,
 } from "../lib/auth.ts";
-import { constantTimeEqual, hashPassword, verifyPassword } from "../lib/crypto.ts";
+import { constantTimeEqual, hashPassword, rejectPassword, verifyPassword } from "../lib/crypto.ts";
 import { logActivity, type WorkerBindings } from "../lib/db.ts";
+
+/** Wrong setup tokens one address may try per 15-minute window. */
+const SETUP_MAX_PER_WINDOW = 5;
 
 export const adminAuthRoutes = new Hono<{ Bindings: WorkerBindings }>()
   .get("/api/admin/auth/status", async (c) => {
@@ -50,9 +54,19 @@ export const adminAuthRoutes = new Hono<{ Bindings: WorkerBindings }>()
       );
     }
 
+    const limiterKey = `setup:${clientAddress(c)}`;
+    const rate = await checkLoginRateLimit(c.env.DB, limiterKey, SETUP_MAX_PER_WINDOW);
+    if (!rate.allowed) {
+      return c.json(
+        { error: `Too many attempts. Try again in ${rate.retryAfterSeconds ?? 60} seconds.` },
+        429,
+      );
+    }
+
     const { email, password, setupToken } = c.req.valid("json");
     const tokenMatches = await constantTimeEqual(setupToken, expectedToken);
     if (!tokenMatches) {
+      await recordFailedLoginAttempt(c.env.DB, limiterKey);
       return c.json({ error: "Invalid setup token." }, 403);
     }
 
@@ -60,11 +74,16 @@ export const adminAuthRoutes = new Hono<{ Bindings: WorkerBindings }>()
     const normalizedEmail = email.toLowerCase();
     const { hashHex, saltHex } = await hashPassword(password);
 
-    await c.env.DB.prepare(
-      "INSERT INTO admin_users (id, email, password_hash, password_salt) VALUES (?, ?, ?, ?)",
+    // The condition keeps two simultaneous requests from creating two owners.
+    const created = await c.env.DB.prepare(
+      `INSERT INTO admin_users (id, email, password_hash, password_salt)
+       SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM admin_users)`,
     )
       .bind(userId, normalizedEmail, hashHex, saltHex)
       .run();
+    if (created.meta.changes !== 1) {
+      return c.json({ error: "Admin account is already initialized." }, 403);
+    }
 
     const session = await createAdminSession(c.env.DB, userId);
     attachSessionCookie(c, session.token);
@@ -74,7 +93,7 @@ export const adminAuthRoutes = new Hono<{ Bindings: WorkerBindings }>()
     return c.json({ ok: true, admin: { id: userId, email: normalizedEmail } }, 201);
   })
   .post("/api/admin/auth/login", zValidator("json", adminLoginSchema), async (c) => {
-    const clientIp = c.req.header("cf-connecting-ip") ?? "local";
+    const clientIp = clientAddress(c);
     const rate = await checkLoginRateLimit(c.env.DB, clientIp);
     if (!rate.allowed) {
       return c.json(
@@ -99,13 +118,10 @@ export const adminAuthRoutes = new Hono<{ Bindings: WorkerBindings }>()
         password_salt: string;
       }>();
 
-    if (!user) {
-      await recordFailedLoginAttempt(c.env.DB, clientIp);
-      return c.json({ error: "Invalid email or password." }, 401);
-    }
-
-    const valid = await verifyPassword(password, user.password_hash, user.password_salt);
-    if (!valid) {
+    const valid = user
+      ? await verifyPassword(password, user.password_hash, user.password_salt)
+      : await rejectPassword(password);
+    if (!user || !valid) {
       await recordFailedLoginAttempt(c.env.DB, clientIp);
       return c.json({ error: "Invalid email or password." }, 401);
     }

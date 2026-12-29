@@ -2,7 +2,7 @@
 # Never commit .dev.vars or real secrets to version control.
 
 # One-time token required on /admin/setup when creating the first admin account.
-# In production, set this with: npx wrangler secret put ADMIN_SETUP_TOKEN
+# The live site keeps its own value as a Cloudflare secret. See docs/OWNER_GUIDE.md.
 ADMIN_SETUP_TOKEN=change-me-local-setup-token
 
 # Optional: secret pepper or webhook URL for future contact email forwarding

@@ -64,6 +64,12 @@ export async function hashPassword(
   };
 }
 
+/** Takes as long as a real check, so response time does not reveal whether an account exists. */
+export async function rejectPassword(password: string): Promise<false> {
+  await hashPassword(password);
+  return false;
+}
+
 export async function verifyPassword(
   password: string,
   storedHashHex: string,

@@ -16,7 +16,7 @@
     "cf-typegen": "cf workers types",
     "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local",
     "db:migrate:remote": "cf d1 migrations apply",
-    "admin:seed": "node scripts/seed-admin.mjs",
+    "admin:reset": "node scripts/reset-admin.mjs",
     "test": "vitest run"
   },
   "dependencies": {

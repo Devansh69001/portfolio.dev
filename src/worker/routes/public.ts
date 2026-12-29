@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { contactSubmitSchema } from "@shared/schemas";
 import {
   checkLoginRateLimit,
+  clientAddress,
   getAdminFromRequest,
   recordFailedLoginAttempt,
 } from "../lib/auth.ts";
@@ -63,7 +64,7 @@ export const publicRoutes = new Hono<{ Bindings: WorkerBindings }>()
     }
 
     // Shares the login limiter's table; the prefix keeps the two counters apart.
-    const limiterKey = `contact:${c.req.header("cf-connecting-ip") ?? "local"}`;
+    const limiterKey = `contact:${clientAddress(c)}`;
     const rate = await checkLoginRateLimit(c.env.DB, limiterKey, CONTACT_MAX_PER_WINDOW);
     if (!rate.allowed) {
       c.header("Retry-After", String(rate.retryAfterSeconds ?? 60));

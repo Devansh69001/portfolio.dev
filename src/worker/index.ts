@@ -22,6 +22,7 @@ app.use("*", async (c, next) => {
       }),
     );
   }
+  if (url.pathname.startsWith("/api/admin/")) c.header("Cache-Control", "no-store");
   c.header("X-Content-Type-Options", "nosniff");
   c.header("Referrer-Policy", "strict-origin-when-cross-origin");
   c.header("X-Frame-Options", url.pathname.startsWith("/media/") ? "SAMEORIGIN" : "DENY");

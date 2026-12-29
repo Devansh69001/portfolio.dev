@@ -103,6 +103,20 @@ export async function requireAdmin(
   await next();
 }
 
+/**
+ * The visitor's address for rate limits. One IPv6 user controls a whole /64 block, so counting
+ * single IPv6 addresses would allow endless new attempts.
+ */
+export function clientAddress(c: Context): string {
+  const ip = c.req.header("cf-connecting-ip") ?? "local";
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head = "", tail] = ip.split("::");
+  const start = head.split(":").filter(Boolean);
+  const end = tail?.split(":").filter(Boolean) ?? [];
+  const zeros = Array.from({ length: Math.max(8 - start.length - end.length, 0) }, () => "0");
+  return [...start, ...zeros, ...end].slice(0, 4).join(":");
+}
+
 export async function checkLoginRateLimit(
   db: D1Database,
   clientIp: string,

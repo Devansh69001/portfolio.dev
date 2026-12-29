@@ -72,7 +72,7 @@ Requires Node.js 22.19 or newer. Older versions fail in `npm test`, `npm run typ
    npm run dev
    ```
 
-4. Initialize your owner credentials at `http://localhost:5173/admin/setup` (or via CLI `npm run admin:seed`).
+4. Initialize your owner credentials at `http://localhost:5173/admin/setup` (or with `npm run admin:reset`).
 
 ## Verification Commands
 
@@ -92,4 +92,6 @@ Migration `0006` replaces the seeded profile, project, certificate, achievement 
 
 1. Sign in via `npx cf auth login`.
 2. Apply remote D1 migrations (`npx cf d1 migrations apply <REMOTE_D1_DATABASE_ID>`) before the new code goes live, because the code reads columns that `0006` adds. Then run `npm run deploy`.
-3. Configure production setup secret (`npx wrangler secret put ADMIN_SETUP_TOKEN --name portfolio`).
+3. The first deployment needs the setup token: put `ADMIN_SETUP_TOKEN=<a long random value>` in `.dev.vars.production` and run `npx cf deploy --secrets-file .dev.vars.production`.
+
+For daily use, password resets and account safety, see [docs/OWNER_GUIDE.md](docs/OWNER_GUIDE.md).

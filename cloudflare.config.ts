@@ -13,6 +13,8 @@ export default defineConfig((ctx) => ({
     compatibilityDate: "2026-12-28",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint,
+    // Otherwise every older version stays reachable at its own address, with the live database.
+    previewUrls: false,
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api/*", "/media/*", "/audio/*"],
