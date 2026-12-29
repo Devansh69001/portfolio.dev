@@ -18,8 +18,12 @@ import { ProjectDetailModal } from "../components/bento/ProjectDetailModal.tsx";
 import { ProjectsSection } from "../components/bento/ProjectsSection.tsx";
 import { ResearchSection } from "../components/bento/ResearchSection.tsx";
 import { SkillsGridSection } from "../components/bento/SkillsGridSection.tsx";
+import { IntroNarrationSection } from "../components/narration/IntroNarrationSection.tsx";
+import { NarrationDock } from "../components/narration/NarrationDock.tsx";
 import { usePortfolioData } from "../hooks/usePortfolioData.ts";
 import { getEnrichedProjectMeta, RENAMED_PROJECT_SLUGS } from "../lib/projectMetadata.ts";
+import { close as closeNarration, pauseUnless } from "../narration/player.ts";
+import { getTrack, INTRODUCTION } from "../narration/tracks.ts";
 
 export function PortfolioPage() {
   const { data, error, reload } = usePortfolioData();
@@ -70,6 +74,14 @@ export function PortfolioPage() {
       lenis.start();
     }
   }, [selectedProject, selectedCertificate]);
+
+  // A project's dialog covers the small player, so only its own narration keeps running there.
+  const openSlug = selectedProject?.slug;
+  useEffect(() => {
+    if (openSlug) pauseUnless(openSlug);
+  }, [openSlug]);
+
+  useEffect(() => closeNarration, []);
 
   // An unknown /projects/... address falls back to the home page.
   useEffect(() => {
@@ -187,6 +199,16 @@ export function PortfolioPage() {
     [navigate, triggerObjectWipe],
   );
 
+  const handleOpenNarration = useCallback(
+    (script: string) => {
+      const project = data.projects.find((p) => p.slug === script);
+      if (project) handleSelectProject(project);
+      else navigateSection(script === INTRODUCTION ? "listen" : "projects");
+    },
+    [data.projects, handleSelectProject, navigateSection],
+  );
+
+  const introduction = getTrack(INTRODUCTION, "overview");
   const vis = data.settings.sectionVisibility;
   const prototype = data.projects.find((p) => p.slug === "ai-virtual-ceo-nceambt-2025");
 
@@ -245,6 +267,8 @@ export function PortfolioPage() {
             onJumpToResearch={() => navigateSection("research")}
           />
         )}
+
+        {introduction && <IntroNarrationSection track={introduction} />}
 
         <BentoOverviewSection
           profile={data.profile}
@@ -317,6 +341,8 @@ export function PortfolioPage() {
           />
         )}
       </main>
+
+      <NarrationDock hidden={Boolean(selectedProject)} onOpen={handleOpenNarration} />
 
       <ProjectDetailModal
         project={selectedProject}

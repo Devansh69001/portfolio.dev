@@ -15,7 +15,7 @@ export default defineConfig((ctx) => ({
     entrypoint,
     assets: {
       notFoundHandling: "single-page-application",
-      runWorkerFirst: ["/api/*", "/media/*"],
+      runWorkerFirst: ["/api/*", "/media/*", "/audio/*"],
     },
     observability: {
       enabled: true,

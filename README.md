@@ -36,6 +36,10 @@ Open `/admin`, or use the small `Site login` link in the footer:
 - Manage Certificates/PDFs, verification links, and auto-generated certificate slots (`/admin/certificates`).
 - Manage domain Skills, Experience, Achievements, Visitor Inquiries, and Settings (`/admin/skills`, `/admin/experience`, `/admin/messages`, `/admin/settings`).
 
+## Narration
+
+Visitors can listen to an introduction and to an overview and full walkthrough of every project. Each recording has a matching transcript. The MP3 files are made once with an open-source voice model and stored in `public/audio`, so the site needs no speech service or API key. To change a script or voice, see [docs/NARRATION.md](docs/NARRATION.md).
+
 ## Images: committed files and uploads
 
 There are two sources, and `mediaUrl()` in `src/shared/placeholders.ts` handles both:

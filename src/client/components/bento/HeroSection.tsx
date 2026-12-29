@@ -4,6 +4,9 @@ import { lazy, Suspense, type MouseEvent, useRef, useState } from "react";
 import { isPlaceholderText, mediaUrl } from "@shared/placeholders";
 import type { PortfolioSettings, ProfileData } from "@shared/types";
 import { CurlNoiseCanvas } from "./CurlNoiseCanvas.tsx";
+import { getTrack, INTRODUCTION } from "../../narration/tracks.ts";
+import { INTRO_TITLE } from "../narration/IntroNarrationSection.tsx";
+import { ListenButton } from "../narration/ListenButton.tsx";
 import { MagneticButton } from "./MagneticButton.tsx";
 
 const HeroOrbitalCanvas = lazy(() =>
@@ -34,6 +37,7 @@ export function HeroSection({
   };
 
   const resumeHref = mediaUrl(profile.resumeFileKey);
+  const introduction = getTrack(INTRODUCTION, "overview");
   const hasAvailability =
     Boolean(profile.availabilityStatus) && !isPlaceholderText(profile.availabilityStatus);
 
@@ -162,6 +166,22 @@ export function HeroSection({
             </MagneticButton>
           )}
         </motion.div>
+
+        {introduction && (
+          <motion.div
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.64 }}
+            className="mt-5"
+          >
+            <ListenButton
+              track={introduction}
+              title={INTRO_TITLE}
+              label="Play Introduction"
+              className="min-h-11 rounded-lg bg-[#1C1D20]/85 px-3.5 text-sm font-medium text-[#F2F4F1] hover:text-[#FFC928]"
+            />
+          </motion.div>
+        )}
       </div>
 
       {/* Bottom Transition Cue into Bento Grid */}

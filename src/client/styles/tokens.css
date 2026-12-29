@@ -197,7 +197,35 @@ section[id] {
   animation: subtlePulse 3.6s ease-in-out infinite;
 }
 
+/* Narration: moving bars beside the pause label, and the small player sliding in */
+@keyframes soundBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-bar {
+  transform-origin: bottom;
+  animation: soundBar 1s ease-in-out infinite;
+}
+
+@keyframes dockIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.narration-dock {
+  animation: dockIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sound-bar,
+  .narration-dock,
   .bento-card,
   .bento-card::before,
   .animate-node-pulse {

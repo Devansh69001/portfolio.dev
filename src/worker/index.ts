@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { WorkerBindings } from "./lib/db.ts";
 import { adminAuthRoutes } from "./routes/admin-auth.ts";
 import { adminCmsRoutes } from "./routes/admin-cms.ts";
+import { audioRoutes } from "./routes/audio.ts";
 import { publicRoutes } from "./routes/public.ts";
 
 const app = new Hono<{ Bindings: WorkerBindings }>();
@@ -40,6 +41,7 @@ app.onError((err, c) => {
 
 const routes = app
   .route("/", publicRoutes)
+  .route("/", audioRoutes)
   .route("/", adminAuthRoutes)
   .route("/", adminCmsRoutes)
   .all("*", (c) => {

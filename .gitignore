@@ -29,3 +29,7 @@ coverage/
 Thumbs.db
 
 /_portfolio_reference/
+
+# Narration generator (docs/NARRATION.md)
+/venv-narration/
+__pycache__/

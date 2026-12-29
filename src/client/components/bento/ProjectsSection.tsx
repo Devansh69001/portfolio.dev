@@ -4,6 +4,8 @@ import { type MouseEvent, useMemo, useState } from "react";
 import { isPlaceholderText, thumbUrl } from "@shared/placeholders";
 import type { ProjectItem } from "@shared/types";
 import { getEnrichedProjectMeta, type ProjectCategory } from "../../lib/projectMetadata.ts";
+import { EARLIER_PROJECT, getTrack } from "../../narration/tracks.ts";
+import { ListenButton } from "../narration/ListenButton.tsx";
 import { MagneticButton } from "./MagneticButton.tsx";
 import { projectGallery } from "./ProjectDetailModal.tsx";
 
@@ -34,6 +36,7 @@ export function ProjectsSection({
 }) {
   const reduced = useReducedMotion();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>("All");
+  const earlierTrack = getTrack(EARLIER_PROJECT, "overview");
 
   const enriched = useMemo(
     () => projects.map((project) => ({ project, meta: getEnrichedProjectMeta(project) })),
@@ -104,6 +107,7 @@ export function ProjectsSection({
         {filtered.map(({ project, meta }, index) => {
           const imageCount = projectGallery(project).length;
           const thumbSrc = thumbUrl(project.thumbnailKey);
+          const narration = getTrack(project.slug, "overview");
           const hasGithub = Boolean(project.githubUrl) && !isPlaceholderText(project.githubUrl);
           const hasLive = Boolean(project.liveUrl) && !isPlaceholderText(project.liveUrl);
 
@@ -219,6 +223,13 @@ export function ProjectsSection({
               <div className="mt-6 border-t border-[#F2F4F1]/12 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
+                    {narration && (
+                      <ListenButton
+                        track={narration}
+                        title={project.title}
+                        className="rounded-lg border border-[#FFC928]/50 bg-[#FFC928]/10 px-3 py-1.5 text-xs font-medium text-[#FFC928] hover:bg-[#FFC928] hover:text-[#1C1D20]"
+                      />
+                    )}
                     {hasGithub && (
                       <MagneticButton
                         href={project.githubUrl}
@@ -257,10 +268,19 @@ export function ProjectsSection({
       </div>
 
       {selectedCategory === "All" && (
-        <p className="mt-6 text-sm text-[#A4AAB0]">
-          <strong className="font-semibold text-[#F2F4F1]">Earlier work:</strong> Kisan Sewa, a
-          Telegram bot for farmers. Its code has not been published.
-        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#A4AAB0]">
+          <p>
+            <strong className="font-semibold text-[#F2F4F1]">Earlier work:</strong> Kisan Sewa, a
+            Telegram bot for farmers. Its code has not been published.
+          </p>
+          {earlierTrack && (
+            <ListenButton
+              track={earlierTrack}
+              title="Kisan Sewa"
+              className="min-h-9 rounded-md text-xs font-medium text-[#FFC928] hover:text-[#F2F4F1]"
+            />
+          )}
+        </div>
       )}
     </section>
   );

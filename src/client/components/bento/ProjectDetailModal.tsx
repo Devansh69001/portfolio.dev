@@ -15,6 +15,8 @@ import { isPlaceholderText, mediaUrl, thumbUrl } from "@shared/placeholders";
 import type { ProjectItem } from "@shared/types";
 import { useModalDialog } from "../../hooks/useModalDialog.ts";
 import { getEnrichedProjectMeta } from "../../lib/projectMetadata.ts";
+import { getTracks } from "../../narration/tracks.ts";
+import { NarrationPlayer } from "../narration/NarrationPlayer.tsx";
 import { Lightbox, type LightboxImage } from "./Lightbox.tsx";
 import { MagneticButton } from "./MagneticButton.tsx";
 
@@ -89,6 +91,7 @@ export function ProjectDetailModal({
 
   const meta = project ? getEnrichedProjectMeta(project) : null;
   const slides = project ? projectGallery(project) : [];
+  const narration = project ? getTracks(project.slug) : [];
   const activeSlide = slides[slideIdx] ?? slides[0] ?? null;
   const hasGithub = Boolean(project?.githubUrl) && !isPlaceholderText(project?.githubUrl);
   const hasLive = Boolean(project?.liveUrl) && !isPlaceholderText(project?.liveUrl);
@@ -178,6 +181,21 @@ export function ProjectDetailModal({
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#A4AAB0] sm:text-base">
               {project.description}
             </p>
+
+            {narration.length > 0 && (
+              <section
+                aria-label="Narrated explanation"
+                className="mt-6 rounded-xl border border-[#F2F4F1]/15 bg-[#1C1D20] p-4 sm:p-6"
+              >
+                <NarrationPlayer
+                  key={project.id}
+                  tracks={narration}
+                  title={project.title}
+                  playLabel="Listen to Project Explanation"
+                />
+                <p className="mt-3 text-xs text-[#A4AAB0]">Read by an AI narrator.</p>
+              </section>
+            )}
 
             <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1.05fr_0.95fr]">
               <div className="min-w-0 space-y-6">
